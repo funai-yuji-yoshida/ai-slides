@@ -316,7 +316,10 @@ p,li,td{text-wrap:pretty}
    <button class="el" id="gtB" type="button" aria-pressed="false">入力 B：0</button>
   </div>
   <div class="tblwrap"><table class="dbt" id="gtTbl"></table></div>
-  <p class="note">AND＝両方が1のとき1。OR＝どちらかが1なら1。NOT＝反対にする（Aだけを反転）。XOR＝2つが違うとき1。</p>
+  <div class="panel" style="margin-top:12px"><h3>注釈：XOR（排他的論理和、exclusive OR）</h3>
+   <p style="margin:0 0 6px">XOR（エックスオア）は、「どちらか一方だけが1のとき、1になる」ゲートです。「排他的」とは、「両方が1のときは除く（排除する）」という意味です。</p>
+   <p style="margin:0">ORとの違いは、AとBが<b>両方とも1</b>のときだけです。ORは1ですが、XORは0になります。この性質が、2進数の足し算の「答えの桁」（1＋1＝10の下の桁が0）に、そのまま使われます。</p></div>
+  <p class="note">AND（論理積）＝両方が1のとき1。OR（論理和）＝どちらかが1なら1。NOT（否定）＝反対にする（Aだけを反転）。</p>
  </div>
 </section>
 
@@ -563,7 +566,7 @@ p,li,td{text-wrap:pretty}
   let gA=0,gB=0;
   function drawGt(){
     $('gtA').textContent='入力 A：'+gA;$('gtB').textContent='入力 B：'+gB;$('gtA').setAttribute('aria-pressed',String(!!gA));$('gtB').setAttribute('aria-pressed',String(!!gB));
-    const g=[['AND（かつ）',gA&gB,'両方が1のとき、1'],['OR（または）',gA|gB,'どちらかが1なら、1'],['NOT A（Aの反対）',gA?0:1,'0と1を反転する'],['XOR（違うとき1）',gA^gB,'AとBが違うとき、1']];
+    const g=[['AND（かつ）',gA&gB,'両方が1のとき、1'],['OR（または）',gA|gB,'どちらかが1なら、1'],['NOT A（Aの反対）',gA?0:1,'0と1を反転する'],['XOR（排他的論理和）',gA^gB,'AとBが違うとき、1（両方1のときは0）']];
     tbl($('gtTbl'),['ゲート','出力','ルール'],g.map(x=>[x[0],x[1],x[2]]),{cellCls:(ri,ci)=>ci===1&&g[ri][1]?'hlc':''});
   }
   $('gtA').onclick=()=>{gA=gA?0:1;drawGt()};$('gtB').onclick=()=>{gB=gB?0:1;drawGt()};drawGt();
