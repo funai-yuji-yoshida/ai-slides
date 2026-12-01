@@ -14,6 +14,7 @@
 
 | スライド | 内容 |
 |---|---|
+| [コンピュータはどうやって計算しているのか](https://funai-yuji-yoshida.github.io/ai-slides/slides/computer-calculation/) | 0と1の2進数、論理ゲート、加算器、補数による引き算、ずらして足すかけ算、CPUの命令実行まで。スイッチの組み合わせが計算になる仕組みを、動かしながら理解する。桁あふれと小数の誤差、生成AIの「計算」との違いつき |
 | [世界初のプログラマーは女性だった　エイダ・ラブレス](https://funai-yuji-yoshida.github.io/ai-slides/slides/ada-lovelace/) | 約200年前、計算を自動化する機械を構想したバベッジと、その機械の可能性を見抜いたエイダ・ラブレス。階差機関の仕組みを足し算で体験し、現代のコンピュータとAIにつながる発想をたどる |
 | [CRM・SFA・ERP・AIで学ぶ　DXとAX](https://funai-yuji-yoshida.github.io/ai-slides/slides/dx-ax-business-systems/) | 架空の1つの案件を追いかけながら、CRM・SFA・ERP・AIの役割とつながり、DXとAXの違いを、デジタルに不慣れな人にも分かるように学ぶ（会社名・数字は架空） |
 | [認知反射テスト（CRT）　直感の答えを、疑えるか](https://funai-yuji-yoshida.github.io/ai-slides/slides/crt-reflection/) | バットとボール、機械と製品、睡蓮の葉。たった3問で、直感の答えと熟考の答えの違いを体験し、AIの答えを疑う力につなげる |

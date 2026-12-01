@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>コンピュータはどうやって計算しているのか</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F6F9; --surface:#FFFFFF; --ink:#1C2430; --sub:#5B6676; --line:#D9DEE7;
+  --indigo:#2B3A8C; --indigo-soft:#E3E7F6; --on-indigo:#FFFFFF; --mark:#F2C230; --mark-soft:#FDF3CF;
+  --code-bg:#1E2540; --code-ink:#E6E9F2;
+  --ok:#1F7A5A; --ok-soft:#DDF1E8; --ng:#B3412F; --ng-soft:#F7E1DC;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12151F; --surface:#1A1F2E; --ink:#E8EBF2; --sub:#9AA3B5; --line:#2C3346;
+    --indigo:#8C9BEA; --indigo-soft:#262E4C; --on-indigo:#12151F; --mark-soft:#3A3320;
+    --code-bg:#0B0E18; --code-ink:#DCE1EE;
+    --ok:#5BC79E; --ok-soft:#1B3A30; --ng:#E98572; --ng-soft:#432520;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12151F; --surface:#1A1F2E; --ink:#E8EBF2; --sub:#9AA3B5; --line:#2C3346;
+  --indigo:#8C9BEA; --indigo-soft:#262E4C; --on-indigo:#12151F; --mark-soft:#3A3320;
+  --code-bg:#0B0E18; --code-ink:#DCE1EE;
+  --ok:#5BC79E; --ok-soft:#1B3A30; --ng:#E98572; --ng-soft:#432520;
+}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);overflow:hidden;
+  font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+  font-size:clamp(15px,1.45vw,19px);line-height:1.75;-webkit-font-smoothing:antialiased}
+code,pre{font-family:"JetBrains Mono","Zen Kaku Gothic New",Consolas,monospace}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--indigo)}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+
+.deck{position:relative;height:100%;display:flex;flex-direction:column}
+.stage{position:relative;flex:1;min-height:0}
+.slide{position:absolute;inset:0;overflow-y:auto;display:none;padding:clamp(24px,4vw,56px) clamp(20px,5vw,72px)}
+.slide.active{display:flex;flex-direction:column;animation:fade .35s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.slide.active{animation:none}*{transition:none!important}}
+.inner{width:100%;max-width:1120px;margin:auto}
+
+/* controls */
+.bar{display:flex;align-items:center;gap:12px;padding:10px clamp(14px,3vw,32px);border-top:1px solid var(--line);background:var(--surface)}
+.bar .navbtn{border:1px solid var(--line);background:transparent;border-radius:6px;padding:6px 14px;font-size:15px;white-space:nowrap}
+.bar .navbtn:hover:not(:disabled){border-color:var(--indigo)}
+.bar .navbtn:disabled{opacity:.35;cursor:default}
+.hide-sm{display:inline}
+@media (max-width:620px){.hide-sm{display:none}}
+.progress{flex:1;height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.progress span{display:block;height:100%;width:0;background:var(--indigo);transition:width .3s}
+.count{font-size:14px;color:var(--sub);min-width:4.5em;text-align:right;font-variant-numeric:tabular-nums}
+.toc{position:absolute;inset:0;background:var(--bg);z-index:5;display:none;overflow-y:auto;padding:40px clamp(20px,5vw,72px)}
+.toc.open{display:block}
+.toc ol{max-width:720px;margin:0 auto;padding:0;list-style:none}
+.toc li button{width:100%;text-align:left;border:none;border-bottom:1px solid var(--line);background:none;padding:12px 4px;display:flex;gap:16px}
+.toc li button span{color:var(--sub);min-width:2em;font-variant-numeric:tabular-nums}
+.toc h2{max-width:720px;margin:0 auto 16px}
+
+/* type */
+h1{font-size:clamp(34px,6vw,72px);font-weight:900;line-height:1.2;margin:0 0 20px}
+h2{font-size:clamp(26px,3.6vw,44px);font-weight:900;line-height:1.3;margin:0 0 6px}
+h3{font-size:clamp(18px,1.9vw,23px);font-weight:900;margin:0 0 6px;line-height:1.45}
+p{margin:0 0 12px}
+.def{font-size:clamp(17px,1.9vw,23px);color:var(--sub);margin:0 0 24px}
+.tag{display:inline-block;font-size:14px;font-weight:700;color:var(--indigo);background:var(--indigo-soft);border-radius:4px;padding:1px 10px;margin-bottom:10px}
+.note{font-size:14px;color:var(--sub)}
+mark{background:linear-gradient(transparent 62%,var(--mark) 62%);color:inherit;padding:0 2px}
+.msg{margin-top:22px;padding:16px 0;border-top:2px solid var(--ink);font-size:clamp(18px,2.2vw,28px);font-weight:900;line-height:1.5}
+
+/* cover */
+.cover .inner{max-width:900px}
+.cover .rule{width:72px;height:6px;background:var(--indigo);margin:28px 0 22px}
+.cover .sub{font-size:clamp(18px,2.4vw,28px);font-weight:700;margin:0 0 10px}
+.cover .org{color:var(--sub);font-size:15px;margin-top:36px}
+
+/* common blocks */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--indigo);border-radius:8px;padding:16px 18px}
+.card p{margin:0;color:var(--sub);font-size:.95em}
+.card .n{font-size:14px;font-weight:700;color:var(--indigo)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:14px;background:var(--surface)}
+.seg button{border:none;border-right:1px solid var(--line);background:transparent;padding:7px 16px;font-size:15px}
+.seg button:last-child{border-right:none}
+.seg button[aria-pressed="true"]{background:var(--indigo);color:var(--on-indigo)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:820px){.cols{grid-template-columns:1fr}}
+.pre{background:var(--code-bg);color:var(--code-ink);border-radius:8px;padding:14px 16px;font-size:.9em;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.ok{color:var(--ok);font-weight:700}.ng{color:var(--ng);font-weight:700}
+.verdict{display:inline-block;font-size:13px;font-weight:700;border-radius:4px;padding:0 8px;margin-right:6px}
+.verdict.ok{background:var(--ok-soft)}.verdict.ng{background:var(--ng-soft)}
+
+/* timeline */
+.tl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tl button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 12px;font-size:14px;line-height:1.35;text-align:left}
+.tl button b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.tl button span{color:var(--sub);font-size:12.5px}
+.tl button[aria-pressed="true"]{background:var(--indigo);border-color:var(--indigo);color:var(--on-indigo)}
+.tl button[aria-pressed="true"] span{color:inherit;opacity:.85}
+.era{display:inline-block;font-size:13px;font-weight:700;border-radius:4px;padding:0 8px;background:var(--mark-soft);margin-bottom:6px}
+.detail h3{font-size:clamp(20px,2.3vw,28px)}
+
+/* rule vs learn */
+.mails{width:100%;border-collapse:collapse;font-size:.95em}
+.mails th,.mails td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.mails th{font-size:13px;color:var(--sub);font-weight:700}
+
+/* next token */
+.gen{font-size:clamp(22px,3vw,36px);font-weight:700;margin:6px 0 14px;min-height:1.6em;overflow-wrap:anywhere}
+.gen .new{background:var(--mark-soft);border-radius:4px;padding:0 4px}
+.cands{display:grid;gap:8px;margin-bottom:12px}
+.cand{display:grid;grid-template-columns:5.5em 1fr 3.2em;gap:10px;align-items:center;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 12px;text-align:left}
+.cand:hover:not(:disabled){border-color:var(--indigo)}
+.cand:disabled{cursor:default;opacity:.55}
+.cand .w{font-weight:700}
+.cand .tr{height:14px;background:var(--indigo-soft);border-radius:3px;overflow:hidden}
+.cand .tr i{display:block;height:100%;background:var(--indigo)}
+.cand .p{text-align:right;font-variant-numeric:tabular-nums;font-size:.9em}
+.row-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--indigo);background:var(--indigo);color:var(--on-indigo);border-radius:8px;padding:7px 16px;font-weight:700;font-size:15px}
+.btn.ghost{background:transparent;color:var(--indigo)}
+.result{margin-top:12px;padding:10px 14px;border-radius:8px;border-left:5px solid var(--line);background:var(--bg);min-height:3.2em}
+.result.good{background:var(--ok-soft);border-color:var(--ok)}
+.result.bad{background:var(--ng-soft);border-color:var(--ng)}
+
+/* tokens */
+.flow{display:grid;gap:10px}
+.flowrow{display:grid;grid-template-columns:7em 1fr;gap:12px;align-items:center}
+.flowrow>b{font-size:14px;color:var(--sub)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--ink);border-radius:6px;padding:3px 10px;background:var(--surface);font-weight:700}
+.chip.id{font-family:"JetBrains Mono",monospace;font-weight:400;border-color:var(--line);color:var(--sub);background:var(--bg);font-size:.9em}
+@media (max-width:620px){.flowrow{grid-template-columns:1fr;gap:4px}}
+
+/* attention */
+.sent{display:flex;flex-wrap:wrap;gap:4px 2px;font-size:clamp(20px,2.6vw,32px);font-weight:700;margin:10px 0 16px;line-height:2.2}
+.w-btn{border:none;background:transparent;border-radius:6px;padding:0 6px;font-weight:700;font-size:inherit;position:relative}
+.w-btn.pick{outline:2px solid var(--indigo);background:var(--indigo-soft)}
+.w-btn .wt{position:absolute;left:50%;top:-1.15em;transform:translateX(-50%);font-size:13px;font-weight:700;color:var(--on-indigo);background:var(--indigo);border-radius:3px;padding:0 6px;line-height:1.5;white-space:nowrap}
+
+/* stages */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.steps button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:10px 14px;text-align:left;border-top:4px solid var(--line)}
+.steps button b{display:block;font-size:13px;color:var(--sub)}
+.steps button[aria-pressed="true"]{border-color:var(--indigo);border-top-color:var(--indigo);background:var(--indigo-soft)}
+@media (max-width:620px){.steps{grid-template-columns:1fr}}
+
+/* hallucination */
+.bubble{border-radius:10px;padding:14px 16px;margin-bottom:10px;background:var(--bg);border:1px solid var(--line)}
+.bubble.q{background:var(--indigo-soft);border-color:transparent}
+.bubble.ai{border-left:5px solid var(--indigo)}
+.bubble.ai.bad{border-left-color:var(--ng);background:var(--ng-soft)}
+.bubble.ai.good{border-left-color:var(--ok);background:var(--ok-soft)}
+.bubble small{display:block;color:var(--sub);font-size:13px;margin-bottom:2px}
+
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.checks li{display:grid;grid-template-columns:2.2em 1fr;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+.checks li>span{font-weight:900;font-size:1.3em;color:var(--indigo);line-height:1.3}
+.checks b{display:block}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.links a{display:inline-block;background:var(--mark-soft);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;border-radius:6px;padding:4px 12px}
+.links a:hover{text-decoration:underline}
+
+
+/* simpson */
+.el{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 16px;font-weight:700}
+.el[aria-pressed="true"]{background:var(--indigo);color:var(--on-indigo);border-color:var(--indigo)}
+.el:disabled{cursor:default}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.brow{display:grid;grid-template-columns:8em 1fr;gap:6px 12px;align-items:center;margin:10px 0}
+.brow .tr{height:22px;background:var(--indigo-soft);border-radius:4px;overflow:hidden}
+.brow .tr i{display:block;height:100%;background:var(--sub);border-radius:4px}
+.brow .tr i.win{background:var(--indigo)}
+.brow .bv{grid-column:2;font-variant-numeric:tabular-nums;font-size:.95em}
+@media (max-width:620px){.brow{grid-template-columns:1fr}.brow .bv{grid-column:1}}
+input[type=range]{accent-color:var(--indigo)}
+.mails th{width:6em;white-space:nowrap}
+.steps5{grid-template-columns:repeat(5,1fr)}
+@media (max-width:820px){.steps5{grid-template-columns:1fr}}
+.checks li[role=checkbox][aria-checked=true]{border-color:var(--ok);background:var(--ok-soft)}
+.checks li[role=checkbox]:hover{border-color:var(--indigo)}
+.chart{width:100%;height:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;display:block}
+.chart text{fill:var(--sub);font-size:12px;font-family:inherit}
+.chart .ax{stroke:var(--sub);stroke-width:1}
+.chart .gr{stroke:var(--line);stroke-width:1}
+.chart .pt{fill:var(--indigo);stroke:var(--surface);stroke-width:1.5}
+.chart .pt.out{fill:var(--ng)}
+.chart .pt.hol{fill:transparent;stroke:var(--indigo);stroke-width:2}
+.chart .ln{stroke:var(--mark);stroke-width:3.5;stroke-linecap:round}
+.chart .ln.dash{stroke:var(--sub);stroke-width:2;stroke-dasharray:6 5}
+.chart .cv{fill:none;stroke:var(--mark);stroke-width:3.5;stroke-linejoin:round}
+.chart.fig{background:var(--surface)}
+.chart .fgsq{fill:var(--sub);fill-opacity:.22;stroke:var(--sub);stroke-width:1.5}
+.chart .fgln{stroke:var(--ink);stroke-width:5;stroke-linecap:round}
+.chart .fgrs{stroke:var(--ink);stroke-width:4}
+.chart .fgpt{fill:var(--ink)}
+.chart .fgax{stroke:var(--ink);stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.chart .fgtx{fill:var(--sub);font-size:24px;font-weight:700}
+.chart .fgttl{fill:var(--ink);font-size:28px;font-weight:900}
+.chart .fgpill{fill:var(--surface);stroke:var(--ink);stroke-width:4}
+.chart .sq{fill:var(--ng);fill-opacity:.2;stroke:var(--ng);stroke-width:1}
+.chart .rs{stroke:var(--ng);stroke-width:2;opacity:.75}
+.mails th{width:6em}
+.steps-list{margin:0 0 12px;padding-left:1.2em}
+.steps-list li{margin-bottom:4px}
+.bigword{font-size:clamp(28px,5vw,56px);font-weight:900;min-height:1.6em;line-height:1.5;margin:6px 0;overflow-wrap:anywhere}
+.ta{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-top:6px}
+.poscells{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+@media (max-width:620px){.poscells{grid-template-columns:repeat(3,1fr)}}
+.pc{border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:.9em}
+.pc b{display:block;font-size:12px;color:var(--sub)}
+.pc.ok{background:var(--ok-soft);border-color:var(--ok)}.pc.ng{background:var(--ng-soft);border-color:var(--ng)}
+.chart .cv.b{stroke:var(--sub);stroke-dasharray:8 6}
+.chart .lb{fill:var(--indigo);font-weight:700;font-size:13px}
+.btn:disabled{opacity:.4;cursor:default}
+.tblwrap{overflow-x:auto}
+.dbt{border-collapse:collapse;width:100%;font-size:.92em;background:var(--surface)}
+.dbt th,.dbt td{border:1px solid var(--line);padding:6px 10px;text-align:left;white-space:nowrap}
+.dbt thead th{background:var(--indigo-soft);font-size:13px}
+.dbt tr.types th{background:var(--mark-soft);font-weight:400;font-size:12px;color:var(--sub)}
+.dbt.whole{outline:3px solid var(--mark);outline-offset:2px}
+.dbt .hl{background:var(--mark-soft);box-shadow:inset 0 0 0 2px var(--mark)}
+.dbt tr.hlrow td{background:var(--mark-soft)}
+.dbt .bad{background:var(--ng-soft);color:var(--ng);font-weight:700}
+.btn.ghost{background:transparent}
+.bits{display:flex;gap:8px;flex-wrap:wrap}
+.bitcol{display:flex;flex-direction:column;align-items:center;gap:4px}
+.bitcol .bw{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.bit{width:3.2em;height:3.2em;border:2px solid var(--line);border-radius:8px;background:var(--surface);font-family:"JetBrains Mono",monospace;font-size:1.3em;font-weight:600}
+.bit[aria-pressed="true"]{background:var(--indigo);color:var(--on-indigo);border-color:var(--indigo)}
+.bits.small .bit{width:2.6em;height:2.6em}
+.dbt .hlc{background:var(--mark-soft);font-weight:700}
+.btn.ghost{background:transparent}
+body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
+h1,h2,h3,.sub,.def{text-wrap:balance}
+p,li,td{text-wrap:pretty}
+</style>
+</head>
+<body>
+<div class="deck">
+<div class="stage" id="stage">
+
+<!-- 1 -->
+<section class="slide cover" data-title="コンピュータはどうやって計算しているのか">
+ <div class="inner">
+  <h1>コンピュータは、どうやって計算しているのか</h1>
+  <p class="sub">スイッチの組み合わせから、足し算、そしてAIまで</p>
+  <div class="rule"></div>
+  <p>コンピュータは、数字を「0と1」だけで表し、足し算を、電気のスイッチの組み合わせで行っています。引き算もかけ算も、実は足し算のくり返しです。動かしながら、計算の正体を確かめます。</p>
+  <p class="org">船井総合研究所 AIソリューション開発室</p>
+ </div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-title="計算の全体像：6つの段階">
+ <div class="inner">
+  <span class="tag">全体像</span>
+  <h2>計算の全体像：数字からプログラムまで</h2>
+  <p class="def">コンピュータの計算は、次の6つの段階の積み重ねです。選んで、全体の流れを確認しましょう。</p>
+  <div class="steps steps5" id="map" role="group" aria-label="段階"></div>
+  <div class="panel" id="mapBody" aria-live="polite"></div>
+  <p class="note">この教材の仕組みは、現代のコンピュータの基本を、簡単にしたものです。実際のCPUは、さらに多くの工夫が入っています。</p>
+ </div>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-title="2進数：0と1で数を表す">
+ <div class="inner">
+  <span class="tag">段階 1</span>
+  <h2>2進数：0と1だけで、数を表す</h2>
+  <p class="def">コンピュータの中は、電気の「ある（1）」「ない（0）」だけです。0と1の並びで、どんな数も表せます。下の0と1を押して、数を作ってみましょう。</p>
+  <div class="bits" id="bits" role="group" aria-label="8桁のスイッチ"></div>
+  <div class="pre" id="bitOut" style="margin-top:10px"></div>
+  <div class="row-btns" style="margin-top:10px" id="bitPre"></div>
+  <p class="note">10進数は、桁が上がるごとに10倍（1、10、100…）。2進数は、桁が上がるごとに2倍（1、2、4、8…）です。</p>
+ </div>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-title="2進数の足し算：桁上がり">
+ <div class="inner">
+  <span class="tag">段階 2</span>
+  <h2>2進数の足し算：1＋1は、桁上がり</h2>
+  <p class="def">2進数では、「1＋1＝10（に、桁上がり）」です。筆算と、同じように、右の桁から順に足します。2つの数を選んで、「次の桁へ」を押してください。</p>
+  <div class="cols">
+   <div class="panel">
+    <label for="adA" style="font-weight:700">A：<span id="adAv"></span></label><input type="range" id="adA" min="0" max="15" value="6" style="width:100%">
+    <label for="adB" style="font-weight:700">B：<span id="adBv"></span></label><input type="range" id="adB" min="0" max="15" value="7" style="width:100%">
+    <div class="row-btns" style="margin-top:8px"><button class="btn" id="adNext" type="button">次の桁へ</button><button class="btn ghost" id="adReset" type="button">最初から</button></div>
+   </div>
+   <div class="panel"><div class="pre" id="adOut"></div></div>
+  </div>
+  <div class="result" id="adRes" aria-live="polite"></div>
+ </div>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-title="論理ゲート：ANDとORとNOTとXOR">
+ <div class="inner">
+  <span class="tag">段階 3</span>
+  <h2>論理ゲート：スイッチの組み合わせ</h2>
+  <p class="def">電気回路の基本部品が「論理ゲート」です。2つの入力（0か1）から、決まった出力を出します。入力を切り替えて、確かめましょう。</p>
+  <div class="row-btns" style="margin-bottom:10px">
+   <button class="el" id="gtA" type="button" aria-pressed="false">入力 A：0</button>
+   <button class="el" id="gtB" type="button" aria-pressed="false">入力 B：0</button>
+  </div>
+  <div class="tblwrap"><table class="dbt" id="gtTbl"></table></div>
+  <p class="note">AND＝両方が1のとき1。OR＝どちらかが1なら1。NOT＝反対にする（Aだけを反転）。XOR＝2つが違うとき1。</p>
+ </div>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-title="加算器：ゲートで足し算を作る">
+ <div class="inner">
+  <span class="tag">段階 4</span>
+  <h2>加算器：ゲートの組み合わせで、足し算になる</h2>
+  <p class="def">1桁の足し算は、2つのゲートだけで作れます。答えの桁は XOR、桁上がりは AND です。「前の桁からの桁上がり」も入れると、全加算器になります。</p>
+  <div class="row-btns" style="margin-bottom:10px">
+   <button class="el" id="faA" type="button" aria-pressed="false">A：0</button>
+   <button class="el" id="faB" type="button" aria-pressed="false">B：0</button>
+   <button class="el" id="faC" type="button" aria-pressed="false">前の桁からの桁上がり：0</button>
+  </div>
+  <div class="cols">
+   <div class="panel"><h3>ゲートの計算</h3><div class="pre" id="faOut"></div></div>
+   <div class="panel"><h3>1桁の結果</h3><div class="pre" id="faRes2"></div></div>
+  </div>
+  <p class="note">全加算器の式：答え＝A XOR B XOR 桁上がり　／　次の桁への桁上がり＝（A AND B）OR（桁上がり AND（A XOR B））</p>
+ </div>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-title="4ビット加算器：全加算器をつなぐ">
+ <div class="inner">
+  <span class="tag">段階 4</span>
+  <h2>4ビット加算器：全加算器を、4つつなぐ</h2>
+  <p class="def">全加算器を横に並べて、桁上がりを、次の桁へ渡していくと、4桁の足し算ができます。AとBのスイッチを切り替えて、桁上がりの流れを確かめましょう。</p>
+  <div class="cols">
+   <div class="panel"><h3>A（4桁）</h3><div class="bits small" id="fbA" role="group" aria-label="Aのスイッチ"></div><h3 style="margin-top:10px">B（4桁）</h3><div class="bits small" id="fbB" role="group" aria-label="Bのスイッチ"></div></div>
+   <div class="panel"><div class="pre" id="fbOut"></div></div>
+  </div>
+  <div class="result" id="fbRes" aria-live="polite"></div>
+ </div>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-title="引き算も、足し算でできる">
+ <div class="inner">
+  <span class="tag">段階 5</span>
+  <h2>引き算も、足し算でできる（補数）</h2>
+  <p class="def">コンピュータは、引き算専用の回路を、あまり使いません。「マイナスの数」を足し算の形で表して、足し算に直します。（4桁の例）</p>
+  <div class="cols">
+   <div class="panel">
+    <label for="sbA" style="font-weight:700">A：<span id="sbAv"></span></label><input type="range" id="sbA" min="0" max="15" value="9" style="width:100%">
+    <label for="sbB" style="font-weight:700">B：<span id="sbBv"></span></label><input type="range" id="sbB" min="0" max="15" value="4" style="width:100%">
+   </div>
+   <div class="panel"><div class="pre" id="sbOut"></div></div>
+  </div>
+  <div class="result" id="sbRes" aria-live="polite"></div>
+  <p class="note">「Bの補数」は、0と1を反転して、1を足したもの（2の補数）。「−B」を表す、約束事です。</p>
+ </div>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-title="かけ算：ずらして、足す">
+ <div class="inner">
+  <span class="tag">段階 5</span>
+  <h2>かけ算：「ずらして、足す」のくり返し</h2>
+  <p class="def">2進数のかけ算は、「2桁ずらす」と「足す」だけでできます。右の桁（Bの桁）から順に、1なら、Aをずらして足します。</p>
+  <div class="cols">
+   <div class="panel">
+    <label for="mlA" style="font-weight:700">A：<span id="mlAv"></span></label><input type="range" id="mlA" min="1" max="15" value="13" style="width:100%">
+    <label for="mlB" style="font-weight:700">B：<span id="mlBv"></span></label><input type="range" id="mlB" min="1" max="15" value="11" style="width:100%">
+    <div class="row-btns" style="margin-top:8px"><button class="btn" id="mlNext" type="button">次の桁へ</button><button class="btn ghost" id="mlReset" type="button">最初から</button></div>
+   </div>
+   <div class="panel"><div class="pre" id="mlOut"></div></div>
+  </div>
+  <div class="result" id="mlRes" aria-live="polite"></div>
+  <p class="note">わり算は、「引き算のくり返し」と「ずらし」で行います。</p>
+ </div>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-title="CPUとメモリ：命令を1つずつ実行する">
+ <div class="inner">
+  <span class="tag">段階 6</span>
+  <h2>CPUとメモリ：命令を、1つずつ実行する</h2>
+  <p class="def">計算の手順（プログラム）は、メモリに並んでいます。CPUは、命令を1つ取り出して、実行する、をくり返します。「次の命令を実行」を押して、追ってみましょう。</p>
+  <div class="cols">
+   <div class="panel"><h3>メモリの中のプログラム</h3><div class="pre" id="cpProg"></div></div>
+   <div class="panel"><h3>CPUの中（レジスタ）</h3><div class="pre" id="cpReg"></div></div>
+  </div>
+  <div class="row-btns" style="margin:10px 0 6px"><button class="btn" id="cpNext" type="button">次の命令を実行</button><button class="btn ghost" id="cpReset" type="button">最初から</button></div>
+  <div class="result" id="cpRes" aria-live="polite"></div>
+ </div>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-title="限界：桁あふれと、小数の誤差">
+ <div class="inner">
+  <span class="tag">注意</span>
+  <h2>限界：桁あふれと、小数の誤差</h2>
+  <p class="def">コンピュータは、決まった桁数で数を持ちます。そのため、「あふれ」や「誤差」が起きることがあります。選んで確かめましょう。</p>
+  <div class="steps" id="lim" role="group" aria-label="限界"></div>
+  <div class="panel" id="limBody" aria-live="polite"></div>
+  <div class="row-btns" style="margin-top:10px"><button class="btn" id="ovBtn" type="button">8桁で 255 ＋ 1 を計算する</button><button class="btn ghost" id="fpBtn" type="button">0.1 ＋ 0.2 を計算する</button></div>
+  <div class="result" id="limRes" aria-live="polite"></div>
+ </div>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-title="CPUの計算と、AIの「計算」の違い">
+ <div class="inner">
+  <span class="tag">AIとの違い</span>
+  <h2>CPUの計算と、生成AIの「計算」の違い</h2>
+  <p class="def">ここまでの計算は、決まった手順で、毎回同じ答えを出す、確実なものです。生成AIは、同じ意味での「計算」を、していません。</p>
+  <div class="cols">
+   <div class="panel"><h3>CPU（ここまでの計算）</h3><ul style="margin:0;padding-left:1.3em"><li>決まった手順（足し算の繰り返し）。</li><li>同じ入力なら、同じ答え。</li><li>桁数の範囲では、正確。</li></ul></div>
+   <div class="panel"><h3>生成AI（言葉の予測）</h3><ul style="margin:0;padding-left:1.3em"><li>「答えらしい文字」を、予測している。</li><li>計算を、手順どおりには、行わない。</li><li>桁が多いと、誤ることがある。</li></ul></div>
+  </div>
+  <p class="msg">確実な計算は<mark>コンピュータ（コードや表計算）</mark>に。AIには、<mark>コードを書かせる</mark>。</p>
+  <p class="note">詳しくは：<a href="../ai-does-not-calculate/">生成AIは「計算」していない？</a>、機械が計算を自動化する構想の歴史は<a href="../ada-lovelace/">世界初のプログラマーは女性だった</a>を参照。</p>
+ </div>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-title="まとめ">
+ <div class="inner">
+  <span class="tag">まとめ</span>
+  <h2>まとめ</h2>
+  <ul class="checks">
+   <li><span>1</span><div><b>数は、0と1（2進数）で表す</b>電気の「ある・ない」で、あらゆる数を表せる。</div></li>
+   <li><span>2</span><div><b>足し算は、論理ゲートの組み合わせ</b>答えの桁はXOR、桁上がりはAND。これを並べれば、何桁でも足せる。</div></li>
+   <li><span>3</span><div><b>引き算・かけ算・わり算も、足し算の応用</b>補数、ずらして足す、引き算のくり返し。</div></li>
+   <li><span>4</span><div><b>CPUは、命令を1つずつ取り出して実行する</b>メモリのプログラムを、順に実行する。</div></li>
+   <li><span>5</span><div><b>桁数の限りがある</b>桁あふれと、小数の誤差に、注意する。</div></li>
+   <li><span>6</span><div><b>生成AIの「計算」は、これとは別物</b>確実な計算は、コンピュータの計算に任せる。</div></li>
+  </ul>
+  <p class="msg">計算の正体は、<mark>スイッチの組み合わせ</mark>。</p>
+ </div>
+</section>
+
+<div class="toc" id="toc"><h2>目次</h2><ol id="tocList"></ol></div>
+</div>
+
+<nav class="bar" aria-label="スライド操作">
+ <a class="navbtn" href="../../" style="text-decoration:none;color:inherit">一覧</a>
+ <button class="navbtn" id="tocBtn" aria-expanded="false">目次</button>
+ <button class="navbtn" id="prev" aria-label="前のスライド">←<span class="hide-sm"> 前へ</span></button>
+ <div class="progress"><span id="prog"></span></div>
+ <span class="count" id="count"></span>
+ <button class="navbtn" id="next" aria-label="次のスライド"><span class="hide-sm">次へ </span>→</button>
+</nav>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const slides=[...document.querySelectorAll('.slide')];
+  const prevB=$('prev'),nextB=$('next'),prog=$('prog'),count=$('count');
+  const toc=$('toc'),tocBtn=$('tocBtn'),tocList=$('tocList');
+  let cur=0;
+  function show(i){
+    i=Math.max(0,Math.min(slides.length-1,i));
+    slides[cur].classList.remove('active');
+    cur=i;slides[cur].classList.add('active');slides[cur].scrollTop=0;
+    prevB.disabled=cur===0;nextB.disabled=cur===slides.length-1;
+    prog.style.width=((cur+1)/slides.length*100)+'%';
+    count.textContent=(cur+1)+' / '+slides.length;
+    try{history.replaceState(null,'','#'+(cur+1));}catch(e){}
+  }
+  prevB.onclick=()=>show(cur-1);nextB.onclick=()=>show(cur+1);
+  slides.forEach((s,i)=>{const li=document.createElement('li'),b=document.createElement('button'),n=document.createElement('span');
+    n.textContent=i+1;b.appendChild(n);b.appendChild(document.createTextNode(s.dataset.title));
+    b.onclick=()=>{closeToc();show(i)};li.appendChild(b);tocList.appendChild(li);});
+  function closeToc(){toc.classList.remove('open');tocBtn.setAttribute('aria-expanded','false')}
+  tocBtn.onclick=()=>{const o=toc.classList.toggle('open');tocBtn.setAttribute('aria-expanded',o)};
+  document.addEventListener('keydown',e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+    if(e.key==='Escape'){closeToc();return}
+    if(['ArrowRight','PageDown'].includes(e.key)){e.preventDefault();show(cur+1)}
+    else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(cur-1)}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='A'){e.preventDefault();show(e.shiftKey?cur-1:cur+1)}
+    else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);
+  });
+  let sx=null,sy=null;const stage=$('stage');
+  stage.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  stage.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+    if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&!toc.classList.contains('open'))show(dx<0?cur+1:cur-1);sx=null},{passive:true});
+
+  function res(el,cls,text){el.className='result'+(cls?' '+cls:'');el.textContent=text;}
+  function seg(el,fn){const bs=[...el.querySelectorAll('button')];
+    bs.forEach(b=>b.addEventListener('click',()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b)}));}
+  function btnList(box,items,label,sub,fn){
+    items.forEach((x,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed','false');
+      b.innerHTML='<b></b><span></span>';b.querySelector('b').textContent=label(x,i);b.querySelector('span').textContent=sub(x,i);
+      b.onclick=()=>{[...box.children].forEach(c=>c.setAttribute('aria-pressed',c===b));fn(x,i)};box.appendChild(b);});
+    box.children[0].click();
+  }
+  function rows(box,pairs){box.innerHTML='<table class="mails"><tbody></tbody></table>';const tb=box.querySelector('tbody');
+    pairs.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML='<th></th><td></td>';tr.children[0].textContent=r[0];tr.children[1].textContent=r[1];tb.appendChild(tr);});}
+
+  function tbl(el,cols,rowsData,opt){opt=opt||{};el.innerHTML='';
+    const th=document.createElement('thead'),trh=document.createElement('tr');
+    cols.forEach(c=>{const t=document.createElement('th');t.textContent=c;trh.appendChild(t)});th.appendChild(trh);el.appendChild(th);
+    const tb=document.createElement('tbody');
+    rowsData.forEach((r,ri)=>{const tr=document.createElement('tr');
+      r.forEach((v,ci)=>{const td=document.createElement('td');td.textContent=v;if(opt.cellCls&&opt.cellCls(ri,ci))td.className=opt.cellCls(ri,ci);tr.appendChild(td)});tb.appendChild(tr)});el.appendChild(tb)}
+  const bin=(n,w)=>n.toString(2).padStart(w,'0');
+  const sp=s=>s.split('').join(' ');
+
+  /* ---- 2: map ---- */
+  const MP=[
+    {t:'① 2進数',r:[['何か','0と1だけで、数を表す方法。'],['なぜ','電気は「ある・ない」の2つの状態を、確実に区別しやすいから。']]},
+    {t:'② 桁上がり',r:[['何か','1＋1＝10（桁上がり）。2進数の足し算の基本。'],['なぜ','足し算の規則が、とても単純。']]},
+    {t:'③ 論理ゲート',r:[['何か','AND・OR・NOT・XORなどの、電気回路の部品。'],['なぜ','0と1の規則を、そのまま回路にできる。']]},
+    {t:'④ 加算器',r:[['何か','ゲートを組み合わせて作る、足し算の回路。'],['なぜ','これを並べると、何桁でも足せる。']]},
+    {t:'⑤ 引き算・かけ算',r:[['何か','補数（引き算）、ずらして足す（かけ算）。'],['なぜ','足し算の回路を、使い回せる。']]},
+    {t:'⑥ CPUとプログラム',r:[['何か','命令を1つずつ取り出して、実行する仕組み。'],['なぜ','手順（プログラム）を変えれば、同じ機械で、いろいろな計算ができる。']]}
+  ];
+  const mpb=$('mapBody');
+  btnList($('map'),MP,x=>x.t,x=>'',x=>{rows(mpb,x.r);});
+
+  /* ---- 3: bits ---- */
+  const bitsEl=$('bits'),bitState=[0,0,0,0,0,0,0,0],W8=[128,64,32,16,8,4,2,1];
+  W8.forEach((w,i)=>{const d=document.createElement('div');d.className='bitcol';d.innerHTML='<span class="bw"></span><button type="button" class="bit" aria-pressed="false"></button>';
+    d.querySelector('.bw').textContent=w;const b=d.querySelector('button');b.textContent='0';b.setAttribute('aria-label',w+'の桁');
+    b.onclick=()=>{bitState[i]=bitState[i]?0:1;b.textContent=bitState[i];b.setAttribute('aria-pressed',String(!!bitState[i]));drawBits()};bitsEl.appendChild(d)});
+  function setBits(n){for(let i=0;i<8;i++){bitState[i]=(n>>(7-i))&1;const b=bitsEl.children[i].querySelector('button');b.textContent=bitState[i];b.setAttribute('aria-pressed',String(!!bitState[i]))}drawBits()}
+  function drawBits(){const n=bitState.reduce((s,b,i)=>s+b*W8[i],0);const parts=bitState.map((b,i)=>b?W8[i]:null).filter(x=>x!==null);
+    $('bitOut').textContent='2進数：'+bitState.join('')+'\n10進数：'+n+(parts.length?'\n計算：'+parts.join(' ＋ ')+' ＝ '+n:'\n計算：すべて0なので 0')}
+  [['5',5],['42',42],['100',100],['255',255]].forEach(([l,n])=>{const b=document.createElement('button');b.type='button';b.className='btn ghost';b.textContent=l+' にする';b.onclick=()=>setBits(n);$('bitPre').appendChild(b)});
+  drawBits();
+
+  /* ---- 4: binary addition stepper ---- */
+  let adI=0;
+  function drawAd(){
+    const A=+$('adA').value,B=+$('adB').value;$('adAv').textContent=A+'（'+bin(A,4)+'）';$('adBv').textContent=B+'（'+bin(B,4)+'）';
+    const a=bin(A,4),b=bin(B,4),sums=['','','',''],cdisp=['','','',''];let c=0,last='';
+    for(let k=0;k<adI;k++){const i=3-k;const t=+a[i]+ +b[i]+c;sums[i]=String(t%2);const co=Math.floor(t/2);
+      last=(k+1)+'桁目：'+a[i]+' ＋ '+b[i]+(c?' ＋ 桁上がり1':'')+' ＝ '+t+' → '+(t%2)+'を書く'+(co?'、桁上がり1':'');
+      if(i>0)cdisp[i-1]=co?'1':'';c=co}
+    const over=adI>=4&&c?'1':' ';
+    const NLn=String.fromCharCode(10);
+    $('adOut').textContent=['桁上がり： '+over+' '+cdisp.map(x=>x||' ').join(' '),'　　　A ： '+sp(a),'　＋　B ： '+sp(b),'　　　　　 ─────────','　　答え ： '+(over===' '?'  ':over+' ')+sums.map(x=>x||'□').join(' '),'',last||'「次の桁へ」を押すと、右の桁から計算します。'].join(NLn);
+    const done=adI>=4;$('adNext').disabled=done;
+    res($('adRes'),done?'good':'',done?'答え：'+(A+B)+'（'+bin(A+B,5)+'）。2進数の筆算は、桁ごとの足し算と、桁上がりだけでできます。':(adI===0?'まだ計算していません。':adI+'桁目まで、計算しました。'));
+  }
+  $('adA').addEventListener('input',()=>{adI=0;drawAd()});$('adB').addEventListener('input',()=>{adI=0;drawAd()});
+  $('adNext').onclick=()=>{if(adI<4){adI++;drawAd()}};$('adReset').onclick=()=>{adI=0;drawAd()};drawAd();
+
+  /* ---- 5: logic gates ---- */
+  let gA=0,gB=0;
+  function drawGt(){
+    $('gtA').textContent='入力 A：'+gA;$('gtB').textContent='入力 B：'+gB;$('gtA').setAttribute('aria-pressed',String(!!gA));$('gtB').setAttribute('aria-pressed',String(!!gB));
+    const g=[['AND（かつ）',gA&gB,'両方が1のとき、1'],['OR（または）',gA|gB,'どちらかが1なら、1'],['NOT A（Aの反対）',gA?0:1,'0と1を反転する'],['XOR（違うとき1）',gA^gB,'AとBが違うとき、1']];
+    tbl($('gtTbl'),['ゲート','出力','ルール'],g.map(x=>[x[0],x[1],x[2]]),{cellCls:(ri,ci)=>ci===1&&g[ri][1]?'hlc':''});
+  }
+  $('gtA').onclick=()=>{gA=gA?0:1;drawGt()};$('gtB').onclick=()=>{gB=gB?0:1;drawGt()};drawGt();
+
+  /* ---- 6: full adder ---- */
+  let fa=[0,0,0];
+  function drawFa(){
+    const [a,b,c]=fa;
+    ['faA','faB','faC'].forEach((id,i)=>{$(id).setAttribute('aria-pressed',String(!!fa[i]))});
+    $('faA').textContent='A：'+a;$('faB').textContent='B：'+b;$('faC').textContent='前の桁からの桁上がり：'+c;
+    const x=a^b,sum=x^c,co=(a&b)|(c&x);
+    $('faOut').textContent='A XOR B　　　　　　＝ '+x+'\n（A XOR B） XOR 桁上がり ＝ '+sum+'　← 答えの桁\nA AND B　　　　　　＝ '+(a&b)+'\n桁上がり AND（A XOR B）＝ '+(c&x)+'\n上の2つのOR　　　＝ '+co+'　← 次の桁への桁上がり';
+    $('faRes2').textContent='A ＋ B ＋ 桁上がり ＝ '+a+' ＋ '+b+' ＋ '+c+' ＝ '+(a+b+c)+'\n2進数で：'+co+sum+'\n　答えの桁　　　：'+sum+'\n　次への桁上がり：'+co;
+  }
+  [['faA',0],['faB',1],['faC',2]].forEach(([id,i])=>{$(id).onclick=()=>{fa[i]=fa[i]?0:1;drawFa()}});drawFa();
+
+  /* ---- 7: 4-bit adder ---- */
+  const fbA=[0,0,1,1],fbB=[0,1,0,1];
+  function mkBits(box,arr){arr.forEach((v,i)=>{const d=document.createElement('div');d.className='bitcol';d.innerHTML='<span class="bw"></span><button type="button" class="bit" aria-pressed="false"></button>';d.querySelector('.bw').textContent=[8,4,2,1][i];
+    const b=d.querySelector('button');b.textContent=v;b.setAttribute('aria-pressed',String(!!v));b.onclick=()=>{arr[i]=arr[i]?0:1;b.textContent=arr[i];b.setAttribute('aria-pressed',String(!!arr[i]));drawFb()};box.appendChild(d)})}
+  mkBits($('fbA'),fbA);mkBits($('fbB'),fbB);
+  function drawFb(){
+    let c=0;const sums=[0,0,0,0],lines=[];
+    for(let i=3;i>=0;i--){const a=fbA[i],b=fbB[i],x=a^b,s=x^c,co=(a&b)|(c&x);sums[i]=s;lines.push((4-i)+'桁目：A='+a+' B='+b+' 桁上がり='+c+' → 答え '+s+'、次へ '+co);c=co}
+    const A=fbA.reduce((s,v,i)=>s+v*[8,4,2,1][i],0),B=fbB.reduce((s,v,i)=>s+v*[8,4,2,1][i],0),S=sums.reduce((s,v,i)=>s+v*[8,4,2,1][i],0)+c*16;
+    $('fbOut').textContent=lines.join('\n')+'\n\n答え：'+(c?'1 ':'')+sums.join('')+'（'+S+'）';
+    res($('fbRes'),c?'bad':'good',A+' ＋ '+B+' ＝ '+S+'。'+(c?'4桁に入りきらず、最上位から桁上がりが出ました（桁あふれ）。':'4桁の範囲に収まりました。'));
+  }
+  drawFb();
+
+  /* ---- 8: subtraction by complement ---- */
+  function drawSb(){
+    const A=+$('sbA').value,B=+$('sbB').value;$('sbAv').textContent=A+'（'+bin(A,4)+'）';$('sbBv').textContent=B+'（'+bin(B,4)+'）';
+    const inv=(~B)&15,comp=(inv+1)&15,sum=A+comp,res4=sum&15,carry=sum>>4;
+    $('sbOut').textContent='① Bを反転（0と1を入れ替え）：'+bin(B,4)+' → '+bin(inv,4)+'\n② 1を足す（Bの補数）　　　：'+bin(inv,4)+' ＋ 1 ＝ '+bin(comp,4)+'\n③ Aに足す　　　　　　　　　：'+bin(A,4)+' ＋ '+bin(comp,4)+' ＝ '+(carry?'1 ':'')+bin(res4,4)+'\n④ あふれた桁（5桁目）は、捨てる：'+bin(res4,4)+' ＝ '+res4;
+    const ok=A>=B;
+    res($('sbRes'),ok?'good':'bad',ok?A+' − '+B+' ＝ '+(A-B)+'。足し算だけで、答え（'+res4+'）が出ました。':'AがBより小さいので、答えはマイナスです。4桁の計算結果は「'+res4+'」（'+bin(res4,4)+'）ですが、これは4桁の「負の数の表し方」で、−'+(B-A)+' を表しています。');
+  }
+  $('sbA').addEventListener('input',drawSb);$('sbB').addEventListener('input',drawSb);drawSb();
+
+  /* ---- 9: multiplication stepper ---- */
+  let mlI=0;
+  function drawMl(){
+    const A=+$('mlA').value,B=+$('mlB').value;$('mlAv').textContent=A+'（'+bin(A,4)+'）';$('mlBv').textContent=B+'（'+bin(B,4)+'）';
+    let acc=0;const lines=[];
+    for(let i=0;i<mlI;i++){const bit=(B>>i)&1;const part=bit?(A<<i):0;acc+=part;lines.push((i+1)+'桁目（Bの桁='+bit+'）：'+(bit?'Aを'+i+'桁ずらして足す → '+bin(A<<i,8)+'（'+(A<<i)+'）':'0なので、足さない')+'　合計＝'+acc)}
+    $('mlOut').textContent=lines.length?lines.join('\n'):'「次の桁へ」を押すと、Bの右の桁から、順に進みます。';
+    const done=mlI>=4;$('mlNext').disabled=done;
+    res($('mlRes'),done?'good':'',done?A+' × '+B+' ＝ '+(A*B)+'（'+bin(A*B,8)+'）。ずらして足す、だけで、かけ算になりました。':(mlI?mlI+'桁目まで進みました。':'まだ計算していません。'));
+  }
+  $('mlA').addEventListener('input',()=>{mlI=0;drawMl()});$('mlB').addEventListener('input',()=>{mlI=0;drawMl()});
+  $('mlNext').onclick=()=>{if(mlI<4){mlI++;drawMl()}};$('mlReset').onclick=()=>{mlI=0;drawMl()};drawMl();
+
+  /* ---- 10: tiny CPU ---- */
+  const PROG=['LOAD A, 3　　（Aに 3 を入れる）','LOAD B, 5　　（Bに 5 を入れる）','ADD  A, B　　（A ＝ A ＋ B）','STORE [0], A（メモリの0番地に Aを保存）','HALT　　　　　（終わり）'];
+  const cp={pc:0,A:0,B:0,mem:0,done:false};
+  function drawCp(msg){
+    $('cpProg').textContent=PROG.map((p,i)=>(i===cp.pc&&!cp.done?'▶ ':'　 ')+i+'：'+p).join('\n');
+    $('cpReg').textContent='プログラムカウンタ（次の命令の番号）：'+cp.pc+'\nレジスタ A：'+cp.A+'\nレジスタ B：'+cp.B+'\nメモリ[0]：'+cp.mem;
+    $('cpNext').disabled=cp.done;
+    res($('cpRes'),cp.done?'good':'',msg||'「次の命令を実行」を押してください。');
+  }
+  $('cpNext').onclick=()=>{
+    const i=cp.pc;let m='';
+    if(i===0){cp.A=3;m='①取り出す：命令0　②解読する：「Aに3を入れる」　③実行：A＝3'}
+    else if(i===1){cp.B=5;m='①取り出す：命令1　②解読する：「Bに5を入れる」　③実行：B＝5'}
+    else if(i===2){cp.A=cp.A+cp.B;m='①取り出す：命令2　②解読する：「AにBを足す」　③実行：加算器で 3＋5 ＝ 8 → A＝8'}
+    else if(i===3){cp.mem=cp.A;m='①取り出す：命令3　②解読する：「Aをメモリに保存」　③実行：メモリ[0]＝8'}
+    else{cp.done=true;m='HALT：プログラムが終わりました。3＋5＝8 が、メモリに保存されています。'}
+    if(!cp.done)cp.pc++;drawCp(m);
+  };
+  $('cpReset').onclick=()=>{cp.pc=0;cp.A=0;cp.B=0;cp.mem=0;cp.done=false;drawCp()};drawCp();
+
+  /* ---- 11: limits ---- */
+  const LM=[
+    {t:'桁あふれ',r:[['何か','決まった桁数に入りきらない数を扱うと、あふれる。'],['例','8桁（0〜255）で、255に1を足すと、0に戻る。'],['注意','金額や数量では、大きな数が、途中で、おかしくなる可能性がある。']]},
+    {t:'小数の誤差',r:[['何か','0.1のような小数は、2進数では、ぴったり表せないことがある。'],['例','0.1＋0.2 を、JavaScriptで計算すると『'+(0.1+0.2)+'』になる。'],['注意','お金の計算では、小数の誤差が出ないよう、整数（円や銭）で扱うなどの工夫をする。']]},
+    {t:'どう対処する？',r:[['整数で扱う','金額は、「円」や「銭」の整数に直して計算する。'],['桁数を確認','扱う数の範囲を、先に決める。'],['丸め方を決める','表示するとき、どこで、どう丸めるかを、決めておく。']]}
+  ];
+  $('ovBtn').onclick=()=>{res($('limRes'),'bad','8桁で 11111111（255）＋ 1 ＝ 1 00000000。9桁目はあふれて捨てられ、8桁の答えは 00000000（0）に戻ります。')};
+  $('fpBtn').onclick=()=>{const v=0.1+0.2;res($('limRes'),'bad','0.1 ＋ 0.2 ＝ '+v+'　（0.3と等しい？ → '+(v===0.3?'はい':'いいえ')+'）。0.1や0.2は、2進数ではぴったり表せないため、ごくわずかな誤差が出ます。')};
+  const lmb=$('limBody');
+  btnList($('lim'),LM,(x,i)=>'項目 '+(i+1),x=>x.t,x=>{rows(lmb,x.r);});
+
+  const h=parseInt(location.hash.slice(1),10);slides[0].classList.add('active');show(isNaN(h)?0:h-1);
+})();
+</script>
+</body>
+</html>
