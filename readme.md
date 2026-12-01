@@ -14,6 +14,8 @@
 
 | スライド | 内容 |
 |---|---|
+| [世界初のプログラマーは女性だった　エイダ・ラブレス](https://funai-yuji-yoshida.github.io/ai-slides/slides/ada-lovelace/) | 約200年前、計算を自動化する機械を構想したバベッジと、その機械の可能性を見抜いたエイダ・ラブレス。階差機関の仕組みを足し算で体験し、現代のコンピュータとAIにつながる発想をたどる |
+| [CRM・SFA・ERP・AIで学ぶ　DXとAX](https://funai-yuji-yoshida.github.io/ai-slides/slides/dx-ax-business-systems/) | 架空の1つの案件を追いかけながら、CRM・SFA・ERP・AIの役割とつながり、DXとAXの違いを、デジタルに不慣れな人にも分かるように学ぶ（会社名・数字は架空） |
 | [認知反射テスト（CRT）　直感の答えを、疑えるか](https://funai-yuji-yoshida.github.io/ai-slides/slides/crt-reflection/) | バットとボール、機械と製品、睡蓮の葉。たった3問で、直感の答えと熟考の答えの違いを体験し、AIの答えを疑う力につなげる |
 | [RAGとは　AIに「調べてから答えさせる」仕組み](https://funai-yuji-yoshida.github.io/ai-slides/slides/rag-ontology/) | RAG＝検索＋生成。ファインチューニングとの違い、アノテーション・メタデータ・オントロジー、GraphRAG、小さく始める進め方を、動くデモで学ぶ（文書名・社名は架空） |
 | [データベースの基礎知識　表・種類・CRUD](https://funai-yuji-yoshida.github.io/ai-slides/slides/database-basics/) | テーブル・ロー・カラム、マスタとトランザクション、CRUD、DBの種類（RDB・NoSQL・ベクトルDBなど）、トランザクション処理を、架空のデータで動かしながら理解する。AIにDBやSQLを頼むときの注意点つき |

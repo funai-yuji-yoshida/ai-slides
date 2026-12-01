@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>世界初のプログラマーは女性だった　エイダ・ラブレス</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&family=Shippori+Mincho:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F6F9; --surface:#FFFFFF; --ink:#1C2430; --sub:#5B6676; --line:#D9DEE7;
+  --indigo:#2B3A8C; --indigo-soft:#E3E7F6; --on-indigo:#FFFFFF; --mark:#F2C230; --mark-soft:#FDF3CF;
+  --code-bg:#1E2540; --code-ink:#E6E9F2;
+  --ok:#1F7A5A; --ok-soft:#DDF1E8; --ng:#B3412F; --ng-soft:#F7E1DC;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12151F; --surface:#1A1F2E; --ink:#E8EBF2; --sub:#9AA3B5; --line:#2C3346;
+    --indigo:#8C9BEA; --indigo-soft:#262E4C; --on-indigo:#12151F; --mark-soft:#3A3320;
+    --code-bg:#0B0E18; --code-ink:#DCE1EE;
+    --ok:#5BC79E; --ok-soft:#1B3A30; --ng:#E98572; --ng-soft:#432520;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12151F; --surface:#1A1F2E; --ink:#E8EBF2; --sub:#9AA3B5; --line:#2C3346;
+  --indigo:#8C9BEA; --indigo-soft:#262E4C; --on-indigo:#12151F; --mark-soft:#3A3320;
+  --code-bg:#0B0E18; --code-ink:#DCE1EE;
+  --ok:#5BC79E; --ok-soft:#1B3A30; --ng:#E98572; --ng-soft:#432520;
+}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);overflow:hidden;
+  font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+  font-size:clamp(15px,1.45vw,19px);line-height:1.75;-webkit-font-smoothing:antialiased}
+code,pre{font-family:"JetBrains Mono","Zen Kaku Gothic New",Consolas,monospace}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--indigo)}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+
+.deck{position:relative;height:100%;display:flex;flex-direction:column}
+.stage{position:relative;flex:1;min-height:0}
+.slide{position:absolute;inset:0;overflow-y:auto;display:none;padding:clamp(24px,4vw,56px) clamp(20px,5vw,72px)}
+.slide.active{display:flex;flex-direction:column;animation:fade .35s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.slide.active{animation:none}*{transition:none!important}}
+.inner{width:100%;max-width:1120px;margin:auto}
+
+/* controls */
+.bar{display:flex;align-items:center;gap:12px;padding:10px clamp(14px,3vw,32px);border-top:1px solid var(--line);background:var(--surface)}
+.bar .navbtn{border:1px solid var(--line);background:transparent;border-radius:6px;padding:6px 14px;font-size:15px;white-space:nowrap}
+.bar .navbtn:hover:not(:disabled){border-color:var(--indigo)}
+.bar .navbtn:disabled{opacity:.35;cursor:default}
+.hide-sm{display:inline}
+@media (max-width:620px){.hide-sm{display:none}}
+.progress{flex:1;height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.progress span{display:block;height:100%;width:0;background:var(--indigo);transition:width .3s}
+.count{font-size:14px;color:var(--sub);min-width:4.5em;text-align:right;font-variant-numeric:tabular-nums}
+.toc{position:absolute;inset:0;background:var(--bg);z-index:5;display:none;overflow-y:auto;padding:40px clamp(20px,5vw,72px)}
+.toc.open{display:block}
+.toc ol{max-width:720px;margin:0 auto;padding:0;list-style:none}
+.toc li button{width:100%;text-align:left;border:none;border-bottom:1px solid var(--line);background:none;padding:12px 4px;display:flex;gap:16px}
+.toc li button span{color:var(--sub);min-width:2em;font-variant-numeric:tabular-nums}
+.toc h2{max-width:720px;margin:0 auto 16px}
+
+/* type */
+h1{font-size:clamp(34px,6vw,72px);font-weight:900;line-height:1.2;margin:0 0 20px}
+h2{font-size:clamp(26px,3.6vw,44px);font-weight:900;line-height:1.3;margin:0 0 6px}
+h3{font-size:clamp(18px,1.9vw,23px);font-weight:900;margin:0 0 6px;line-height:1.45}
+p{margin:0 0 12px}
+.def{font-size:clamp(17px,1.9vw,23px);color:var(--sub);margin:0 0 24px}
+.tag{display:inline-block;font-size:14px;font-weight:700;color:var(--indigo);background:var(--indigo-soft);border-radius:4px;padding:1px 10px;margin-bottom:10px}
+.note{font-size:14px;color:var(--sub)}
+mark{background:linear-gradient(transparent 62%,var(--mark) 62%);color:inherit;padding:0 2px}
+.msg{margin-top:22px;padding:16px 0;border-top:2px solid var(--ink);font-size:clamp(18px,2.2vw,28px);font-weight:900;line-height:1.5}
+
+/* cover */
+.cover .inner{max-width:900px}
+.cover .rule{width:72px;height:6px;background:var(--indigo);margin:28px 0 22px}
+.cover .sub{font-size:clamp(18px,2.4vw,28px);font-weight:700;margin:0 0 10px}
+.cover .org{color:var(--sub);font-size:15px;margin-top:36px}
+
+/* common blocks */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--indigo);border-radius:8px;padding:16px 18px}
+.card p{margin:0;color:var(--sub);font-size:.95em}
+.card .n{font-size:14px;font-weight:700;color:var(--indigo)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:14px;background:var(--surface)}
+.seg button{border:none;border-right:1px solid var(--line);background:transparent;padding:7px 16px;font-size:15px}
+.seg button:last-child{border-right:none}
+.seg button[aria-pressed="true"]{background:var(--indigo);color:var(--on-indigo)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:820px){.cols{grid-template-columns:1fr}}
+.pre{background:var(--code-bg);color:var(--code-ink);border-radius:8px;padding:14px 16px;font-size:.9em;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.ok{color:var(--ok);font-weight:700}.ng{color:var(--ng);font-weight:700}
+.verdict{display:inline-block;font-size:13px;font-weight:700;border-radius:4px;padding:0 8px;margin-right:6px}
+.verdict.ok{background:var(--ok-soft)}.verdict.ng{background:var(--ng-soft)}
+
+/* timeline */
+.tl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tl button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 12px;font-size:14px;line-height:1.35;text-align:left}
+.tl button b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.tl button span{color:var(--sub);font-size:12.5px}
+.tl button[aria-pressed="true"]{background:var(--indigo);border-color:var(--indigo);color:var(--on-indigo)}
+.tl button[aria-pressed="true"] span{color:inherit;opacity:.85}
+.era{display:inline-block;font-size:13px;font-weight:700;border-radius:4px;padding:0 8px;background:var(--mark-soft);margin-bottom:6px}
+.detail h3{font-size:clamp(20px,2.3vw,28px)}
+
+/* rule vs learn */
+.mails{width:100%;border-collapse:collapse;font-size:.95em}
+.mails th,.mails td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.mails th{font-size:13px;color:var(--sub);font-weight:700}
+
+/* next token */
+.gen{font-size:clamp(22px,3vw,36px);font-weight:700;margin:6px 0 14px;min-height:1.6em;overflow-wrap:anywhere}
+.gen .new{background:var(--mark-soft);border-radius:4px;padding:0 4px}
+.cands{display:grid;gap:8px;margin-bottom:12px}
+.cand{display:grid;grid-template-columns:5.5em 1fr 3.2em;gap:10px;align-items:center;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 12px;text-align:left}
+.cand:hover:not(:disabled){border-color:var(--indigo)}
+.cand:disabled{cursor:default;opacity:.55}
+.cand .w{font-weight:700}
+.cand .tr{height:14px;background:var(--indigo-soft);border-radius:3px;overflow:hidden}
+.cand .tr i{display:block;height:100%;background:var(--indigo)}
+.cand .p{text-align:right;font-variant-numeric:tabular-nums;font-size:.9em}
+.row-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--indigo);background:var(--indigo);color:var(--on-indigo);border-radius:8px;padding:7px 16px;font-weight:700;font-size:15px}
+.btn.ghost{background:transparent;color:var(--indigo)}
+.result{margin-top:12px;padding:10px 14px;border-radius:8px;border-left:5px solid var(--line);background:var(--bg);min-height:3.2em}
+.result.good{background:var(--ok-soft);border-color:var(--ok)}
+.result.bad{background:var(--ng-soft);border-color:var(--ng)}
+
+/* tokens */
+.flow{display:grid;gap:10px}
+.flowrow{display:grid;grid-template-columns:7em 1fr;gap:12px;align-items:center}
+.flowrow>b{font-size:14px;color:var(--sub)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--ink);border-radius:6px;padding:3px 10px;background:var(--surface);font-weight:700}
+.chip.id{font-family:"JetBrains Mono",monospace;font-weight:400;border-color:var(--line);color:var(--sub);background:var(--bg);font-size:.9em}
+@media (max-width:620px){.flowrow{grid-template-columns:1fr;gap:4px}}
+
+/* attention */
+.sent{display:flex;flex-wrap:wrap;gap:4px 2px;font-size:clamp(20px,2.6vw,32px);font-weight:700;margin:10px 0 16px;line-height:2.2}
+.w-btn{border:none;background:transparent;border-radius:6px;padding:0 6px;font-weight:700;font-size:inherit;position:relative}
+.w-btn.pick{outline:2px solid var(--indigo);background:var(--indigo-soft)}
+.w-btn .wt{position:absolute;left:50%;top:-1.15em;transform:translateX(-50%);font-size:13px;font-weight:700;color:var(--on-indigo);background:var(--indigo);border-radius:3px;padding:0 6px;line-height:1.5;white-space:nowrap}
+
+/* stages */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.steps button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:10px 14px;text-align:left;border-top:4px solid var(--line)}
+.steps button b{display:block;font-size:13px;color:var(--sub)}
+.steps button[aria-pressed="true"]{border-color:var(--indigo);border-top-color:var(--indigo);background:var(--indigo-soft)}
+@media (max-width:620px){.steps{grid-template-columns:1fr}}
+
+/* hallucination */
+.bubble{border-radius:10px;padding:14px 16px;margin-bottom:10px;background:var(--bg);border:1px solid var(--line)}
+.bubble.q{background:var(--indigo-soft);border-color:transparent}
+.bubble.ai{border-left:5px solid var(--indigo)}
+.bubble.ai.bad{border-left-color:var(--ng);background:var(--ng-soft)}
+.bubble.ai.good{border-left-color:var(--ok);background:var(--ok-soft)}
+.bubble small{display:block;color:var(--sub);font-size:13px;margin-bottom:2px}
+
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.checks li{display:grid;grid-template-columns:2.2em 1fr;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+.checks li>span{font-weight:900;font-size:1.3em;color:var(--indigo);line-height:1.3}
+.checks b{display:block}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.links a{display:inline-block;background:var(--mark-soft);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;border-radius:6px;padding:4px 12px}
+.links a:hover{text-decoration:underline}
+
+
+/* simpson */
+.el{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 16px;font-weight:700}
+.el[aria-pressed="true"]{background:var(--indigo);color:var(--on-indigo);border-color:var(--indigo)}
+.el:disabled{cursor:default}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.brow{display:grid;grid-template-columns:8em 1fr;gap:6px 12px;align-items:center;margin:10px 0}
+.brow .tr{height:22px;background:var(--indigo-soft);border-radius:4px;overflow:hidden}
+.brow .tr i{display:block;height:100%;background:var(--sub);border-radius:4px}
+.brow .tr i.win{background:var(--indigo)}
+.brow .bv{grid-column:2;font-variant-numeric:tabular-nums;font-size:.95em}
+@media (max-width:620px){.brow{grid-template-columns:1fr}.brow .bv{grid-column:1}}
+input[type=range]{accent-color:var(--indigo)}
+.mails th{width:6em;white-space:nowrap}
+.steps5{grid-template-columns:repeat(5,1fr)}
+@media (max-width:820px){.steps5{grid-template-columns:1fr}}
+.checks li[role=checkbox][aria-checked=true]{border-color:var(--ok);background:var(--ok-soft)}
+.checks li[role=checkbox]:hover{border-color:var(--indigo)}
+.chart{width:100%;height:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;display:block}
+.chart text{fill:var(--sub);font-size:12px;font-family:inherit}
+.chart .ax{stroke:var(--sub);stroke-width:1}
+.chart .gr{stroke:var(--line);stroke-width:1}
+.chart .pt{fill:var(--indigo);stroke:var(--surface);stroke-width:1.5}
+.chart .pt.out{fill:var(--ng)}
+.chart .pt.hol{fill:transparent;stroke:var(--indigo);stroke-width:2}
+.chart .ln{stroke:var(--mark);stroke-width:3.5;stroke-linecap:round}
+.chart .ln.dash{stroke:var(--sub);stroke-width:2;stroke-dasharray:6 5}
+.chart .cv{fill:none;stroke:var(--mark);stroke-width:3.5;stroke-linejoin:round}
+.chart.fig{background:var(--surface)}
+.chart .fgsq{fill:var(--sub);fill-opacity:.22;stroke:var(--sub);stroke-width:1.5}
+.chart .fgln{stroke:var(--ink);stroke-width:5;stroke-linecap:round}
+.chart .fgrs{stroke:var(--ink);stroke-width:4}
+.chart .fgpt{fill:var(--ink)}
+.chart .fgax{stroke:var(--ink);stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.chart .fgtx{fill:var(--sub);font-size:24px;font-weight:700}
+.chart .fgttl{fill:var(--ink);font-size:28px;font-weight:900}
+.chart .fgpill{fill:var(--surface);stroke:var(--ink);stroke-width:4}
+.chart .sq{fill:var(--ng);fill-opacity:.2;stroke:var(--ng);stroke-width:1}
+.chart .rs{stroke:var(--ng);stroke-width:2;opacity:.75}
+.mails th{width:6em}
+.steps-list{margin:0 0 12px;padding-left:1.2em}
+.steps-list li{margin-bottom:4px}
+.bigword{font-size:clamp(28px,5vw,56px);font-weight:900;min-height:1.6em;line-height:1.5;margin:6px 0;overflow-wrap:anywhere}
+.ta{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-top:6px}
+.poscells{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+@media (max-width:620px){.poscells{grid-template-columns:repeat(3,1fr)}}
+.pc{border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:.9em}
+.pc b{display:block;font-size:12px;color:var(--sub)}
+.pc.ok{background:var(--ok-soft);border-color:var(--ok)}.pc.ng{background:var(--ng-soft);border-color:var(--ng)}
+.chart .cv.b{stroke:var(--sub);stroke-dasharray:8 6}
+.chart .lb{fill:var(--indigo);font-weight:700;font-size:13px}
+.btn:disabled{opacity:.4;cursor:default}
+.tblwrap{overflow-x:auto}
+.dbt{border-collapse:collapse;width:100%;font-size:.92em;background:var(--surface)}
+.dbt th,.dbt td{border:1px solid var(--line);padding:6px 10px;text-align:left;white-space:nowrap}
+.dbt thead th{background:var(--indigo-soft);font-size:13px}
+.dbt tr.types th{background:var(--mark-soft);font-weight:400;font-size:12px;color:var(--sub)}
+.dbt.whole{outline:3px solid var(--mark);outline-offset:2px}
+.dbt .hl{background:var(--mark-soft);box-shadow:inset 0 0 0 2px var(--mark)}
+.dbt tr.hlrow td{background:var(--mark-soft)}
+.dbt .bad{background:var(--ng-soft);color:var(--ng);font-weight:700}
+.btn.ghost{background:transparent}
+
+/* ivory / navy / gold theme */
+:root{--bg:#F6F0E1;--surface:#FFFCF3;--ink:#222B45;--sub:#6A5C46;--line:#DCCFB4;--indigo:#1E2F6B;--indigo-soft:#E8E4D2;--on-indigo:#FFFFFF;--mark:#C9A227;--mark-soft:#F4E7B8;--code-bg:#1E2540;--code-ink:#F1E9D2;--brown:#4A3728;--gear1:#1E2F6B;--gear2:#C9A227}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#141A2B;--surface:#1D2540;--ink:#F1E9D2;--sub:#B9AE96;--line:#33405F;--indigo:#9FB0E8;--indigo-soft:#262E4C;--on-indigo:#141A2B;--mark:#E0B94A;--mark-soft:#3A3320;--code-bg:#0B0E18;--code-ink:#F1E9D2;--brown:#D8C3A5;--gear1:#9FB0E8;--gear2:#E0B94A}}
+:root[data-theme="dark"]{--bg:#141A2B;--surface:#1D2540;--ink:#F1E9D2;--sub:#B9AE96;--line:#33405F;--indigo:#9FB0E8;--indigo-soft:#262E4C;--on-indigo:#141A2B;--mark:#E0B94A;--mark-soft:#3A3320;--code-bg:#0B0E18;--code-ink:#F1E9D2;--brown:#D8C3A5;--gear1:#9FB0E8;--gear2:#E0B94A}
+h1,h2{font-family:"Shippori Mincho","Zen Kaku Gothic New","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:800}
+.cover .inner{max-width:1100px}
+.coverwrap{display:grid;grid-template-columns:1.35fr 1fr;gap:32px;align-items:center}
+@media (max-width:820px){.coverwrap{grid-template-columns:1fr}}
+.kicker{display:inline-block;font-weight:700;font-size:14px;letter-spacing:.08em;color:var(--brown);background:var(--mark-soft);border-radius:4px;padding:1px 10px;margin:0 0 12px}
+.gears{width:100%;max-width:360px;height:auto;justify-self:center}
+.gears .g1{fill:var(--gear1);opacity:.92}.gears .g2{fill:var(--gear2)}.gears .hub{fill:var(--bg);stroke:var(--surface);stroke-width:3}
+.medal{width:64px;height:64px;border-radius:50%;background:var(--indigo);color:var(--on-indigo);font-family:"Shippori Mincho",serif;font-weight:800;font-size:34px;display:flex;align-items:center;justify-content:center;margin:0 0 10px;border:3px solid var(--mark)}
+.tblwrap{overflow-x:auto}
+.dbt{border-collapse:collapse;width:100%;font-size:1em;background:var(--surface)}
+.dbt th,.dbt td{border:1px solid var(--line);padding:8px 14px;text-align:left}
+.dbt thead th{background:var(--indigo-soft);font-size:14px}
+.dbt .hlc{background:var(--mark-soft);font-weight:700}
+.btn.ghost{background:transparent}
+.engine-cols{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:start}
+.mach{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:6px;align-items:center}
+.reg{background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:8px 6px;text-align:center;transition:border-color .3s,background .3s,transform .3s}
+.reg .rl{font-size:12px;font-weight:700;color:var(--sub)}
+.reg .rv{font-family:"JetBrains Mono",monospace;font-size:clamp(28px,4vw,52px);font-weight:600;line-height:1.1}
+.reg .rs{font-size:11px;color:var(--sub)}
+.reg.src{border-color:var(--indigo);background:var(--indigo-soft)}
+.reg.dst{border-color:var(--mark);background:var(--mark-soft);transform:scale(1.04)}
+.arr{font-size:20px;color:var(--sub);text-align:center;display:flex;flex-direction:column;align-items:center;line-height:1}
+.arr span{font-size:11px}
+.arr.on{color:var(--indigo);font-weight:900;animation:pulse .8s ease-in-out 2}
+@keyframes pulse{50%{transform:translateX(4px)}}
+.eqline{margin-top:10px;padding:8px 12px;border-radius:8px;background:var(--code-bg);color:var(--code-ink);font-family:"JetBrains Mono","Zen Kaku Gothic New",monospace;min-height:2.6em}
+.sqwrap{max-height:330px;overflow-y:auto}
+.spd{font-size:14px;display:inline-flex;align-items:center;gap:6px;margin-left:6px}
+@media (max-width:820px){.engine-cols{grid-template-columns:1fr}.mach{grid-template-columns:1fr 1fr 1fr}.arr{display:none}}
+@media (prefers-reduced-motion:reduce){.arr.on{animation:none}.reg{transition:none}}
+body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
+h1,h2,h3,.sub,.def{text-wrap:balance}
+p,li,td,.pre{text-wrap:pretty}
+</style>
+</head>
+<body>
+<div class="deck">
+<div class="stage" id="stage">
+
+<!-- 1 -->
+<section class="slide cover" data-title="世界初のプログラマーは女性だった">
+ <div class="inner">
+  <div class="coverwrap">
+   <div class="covertext">
+    <p class="kicker">コンピュータの歴史</p>
+    <h1>世界初のプログラマーは<br>女性だった</h1>
+    <p class="sub">約200年前に、コンピュータの未来を見抜いたエイダ・ラブレス</p>
+    <div class="rule"></div>
+    <p>エイダ・ラブレス（1815〜1852）。数学者であり、世界初のコンピュータプログラマーとして知られる人物です。「プログラマーは男性」という思い込みを、少しだけ疑うところから始めましょう。</p>
+    <p class="org">船井総合研究所 AIソリューション開発室</p>
+   </div>
+   <svg class="gears" id="gears" viewBox="0 0 360 360" role="img" aria-label="かみ合う歯車のイラスト"></svg>
+  </div>
+ </div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-title="コンピュータが生まれる前、計算は人間の仕事だった">
+ <div class="inner">
+  <span class="tag">背景</span>
+  <h2>コンピュータの前、計算は人間の仕事だった</h2>
+  <p class="def">昔の計算は、人が、膨大な時間をかけて行っていました。項目を選んで、何が困りごとだったのか確認しましょう。</p>
+  <div class="steps" id="calc" role="group" aria-label="困りごと"></div>
+  <div class="panel" id="calcBody" aria-live="polite"></div>
+  <p class="msg">もし、計算を<mark>機械に任せられたら</mark>？</p>
+ </div>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-title="チャールズ・バベッジの挑戦">
+ <div class="inner">
+  <span class="tag">人物 1</span>
+  <h2>チャールズ・バベッジの挑戦</h2>
+  <p class="def">計算を自動化する機械を、考えた人物がいました。</p>
+  <div class="cols">
+   <div class="panel">
+    <div class="medal" aria-hidden="true">B</div>
+    <h3>チャールズ・バベッジ（1791〜1871）</h3>
+    <p style="margin:0">イギリスの数学者・発明家。機械式の計算機を構想した。</p>
+   </div>
+   <div class="panel">
+    <h3>階差機関（Difference Engine）</h3>
+    <ul style="margin:0;padding-left:1.3em"><li>計算を、機械で自動的に行うことを目指した。</li><li>人の計算ミスを減らし、数値表を自動で作ることが狙い。</li><li>歯車を組み合わせた、機械式の計算装置。</li></ul>
+   </div>
+  </div>
+  <p class="msg">「機械が、自動で計算する」。当時としては、<mark>革新的な発想</mark>。</p>
+ </div>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-title="階差機関とは：足し算の繰り返し">
+ <div class="inner">
+  <span class="tag">仕組み</span>
+  <h2>階差機関：複雑な計算を、足し算の繰り返しに</h2>
+  <p class="def">整数の2乗（1、4、9、16…）を、「かけ算」を使わず、足し算だけで作ります。「再生」を押すと、数字が順番に変わっていきます。</p>
+  <div class="cols engine-cols">
+   <div>
+    <div class="mach" id="mach" role="group" aria-label="階差機関のしくみ">
+     <div class="reg" id="regD2"><div class="rl">2次差分</div><div class="rv" id="vD2">2</div><div class="rs">いつも同じ</div></div>
+     <div class="arr" id="arrA" aria-hidden="true"><span>足す</span>→</div>
+     <div class="reg" id="regD1"><div class="rl">1次差分</div><div class="rv" id="vD1">3</div><div class="rs">次に足す数</div></div>
+     <div class="arr" id="arrB" aria-hidden="true"><span>足す</span>→</div>
+     <div class="reg" id="regV"><div class="rl">2乗の値</div><div class="rv" id="vV">1</div><div class="rs">答え</div></div>
+    </div>
+    <div class="eqline" id="eqLine" aria-live="polite"></div>
+    <div class="row-btns" style="margin:10px 0 6px">
+     <button class="btn" id="sqPlay" type="button">再生</button>
+     <button class="btn ghost" id="sqStep" type="button">1ステップ進める</button>
+     <button class="btn ghost" id="sqReset" type="button">最初から</button>
+     <label class="spd">速さ <select id="sqSpd" class="inp" style="width:auto"><option value="2400">ゆっくり</option><option value="1600" selected>ふつう</option><option value="900">はやい</option></select></label>
+    </div>
+   </div>
+   <div class="tblwrap sqwrap"><table class="dbt" id="sqTbl"></table></div>
+  </div>
+  <div class="result" id="sqRes" aria-live="polite"></div>
+  <p class="note">階差機関は、多項式で表される数列を、差分によって計算する仕組みです。すべての数列を、差分で単純にできるわけではありません。</p>
+ </div>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-title="エイダ・ラブレスとの出会い">
+ <div class="inner">
+  <span class="tag">人物 2</span>
+  <h2>エイダ・ラブレスとの出会い</h2>
+  <p class="def">機械の可能性に、興味を持った女性がいました。年表で、確認しましょう。</p>
+  <div class="steps" id="tl" role="group" aria-label="年表"></div>
+  <div class="panel" id="tlBody" aria-live="polite"></div>
+  <div class="cols" style="margin-top:12px">
+   <div class="panel"><h3>機械を作る人</h3><p style="margin:0">バベッジ：計算を自動化する機械を、設計した。</p></div>
+   <div class="panel"><h3>機械の可能性を考える人</h3><p style="margin:0">エイダ：その機械で、何ができるのかを、考えた。</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-title="階差機関から解析機関へ">
+ <div class="inner">
+  <span class="tag">構想</span>
+  <h2>階差機関から、解析機関へ</h2>
+  <p class="def">バベッジは、単なる計算機ではなく、さまざまな計算を実行できる機械を構想しました。切り替えて、違いを確かめましょう。</p>
+  <div class="seg" id="segEng" role="group" aria-label="機械">
+   <button type="button" data-e="0" aria-pressed="true">階差機関</button>
+   <button type="button" data-e="1" aria-pressed="false">解析機関（Analytical Engine）</button>
+  </div>
+  <div class="panel" id="engBody" aria-live="polite"></div>
+  <div class="cards" id="engParts" style="margin-top:12px"></div>
+  <p class="note">解析機関は、構想と設計の段階にとどまり、完成しませんでした。階差機関と解析機関は、別の機械です。</p>
+ </div>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-title="エイダが書いた、世界初のプログラム">
+ <div class="inner">
+  <span class="tag">功績</span>
+  <h2>エイダが書いた、最初期のプログラム</h2>
+  <p class="def">エイダは、機械に「何をさせるか」という手順を、具体的に書きました。項目を選んで確認しましょう。</p>
+  <div class="steps" id="prog" role="group" aria-label="功績"></div>
+  <div class="panel" id="progBody" aria-live="polite"></div>
+  <p class="msg">機械を作るだけでは、コンピュータにならない。<mark>機械に実行させる手順</mark>が、必要。</p>
+ </div>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-title="エイダが見抜いていたコンピュータの未来">
+ <div class="inner">
+  <span class="tag">先見性</span>
+  <h2>コンピュータは、計算だけをする機械ではない</h2>
+  <p class="def">エイダは、機械が「数値を操作する」だけでなく、一定の規則で表せるものなら、音楽なども扱える可能性を考えていました。選んで、現在と重ねてみましょう。</p>
+  <div class="steps" id="ins" role="group" aria-label="扱えるもの"></div>
+  <div class="panel" id="insBody" aria-live="polite"></div>
+ </div>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-title="200年後、私たちはその未来にいる">
+ <div class="inner">
+  <span class="tag">現代へ</span>
+  <h2>200年後、私たちは、その未来にいる</h2>
+  <p class="def">エイダが想像した情報処理の可能性は、現代のコンピュータやAIにつながっています。</p>
+  <div class="tblwrap"><table class="dbt" id="nowTbl"></table></div>
+  <p class="msg">過去の構想が、<mark>現在の道具</mark>になった。</p>
+  <p class="note">19世紀の構想と現代の技術は、直接の因果関係ではなく、「考え方がつながっている」という見方です。</p>
+ </div>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-title="まとめ：技術の未来をつくるのは想像力">
+ <div class="inner">
+  <span class="tag">まとめ</span>
+  <h2>技術の未来をつくるのは、想像力</h2>
+  <ul class="checks">
+   <li><span>1</span><div><b>バベッジは、計算を自動化する機械を構想した</b>階差機関と、さらに汎用的な解析機関。</div></li>
+   <li><span>2</span><div><b>エイダは、その機械で何ができるかを考えた</b>手順（プログラム）を書き、計算以外の可能性にも目を向けた。</div></li>
+   <li><span>3</span><div><b>その発想は、現代のコンピュータの概念につながる</b>「機械」と「手順」を分けて考える見方。</div></li>
+  </ul>
+  <p class="msg">「まだ存在しない技術で、<mark>何ができるのか？</mark>」</p>
+  <p class="note">エイダ・ラブレスが考えたこの問いは、AI時代を生きる私たちにも、問いかけています。</p>
+  <div class="panel" style="margin-top:12px"><h3>呼び方についての補足</h3><p style="margin:0">「世界初のプログラマー」は、歴史的に広く使われる呼称です。ただし、バベッジ自身も、計算の手順を考えていました。そのため、厳密には、エイダのものは「最初期の公刊されたコンピュータプログラムの一つ」と説明されます。</p></div>
+  <p class="note">参考：Science Museum（ロンドン）の階差機関・解析機関の資料、Computer History Museum、Encyclopaedia Britannica（Ada Lovelace、Charles Babbage）、1843年の原著論文</p>
+ </div>
+</section>
+
+<div class="toc" id="toc"><h2>目次</h2><ol id="tocList"></ol></div>
+</div>
+
+<nav class="bar" aria-label="スライド操作">
+ <a class="navbtn" href="../../" style="text-decoration:none;color:inherit">一覧</a>
+ <button class="navbtn" id="tocBtn" aria-expanded="false">目次</button>
+ <button class="navbtn" id="prev" aria-label="前のスライド">←<span class="hide-sm"> 前へ</span></button>
+ <div class="progress"><span id="prog"></span></div>
+ <span class="count" id="count"></span>
+ <button class="navbtn" id="next" aria-label="次のスライド"><span class="hide-sm">次へ </span>→</button>
+</nav>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const slides=[...document.querySelectorAll('.slide')];
+  const prevB=$('prev'),nextB=$('next'),prog=$('prog'),count=$('count');
+  const toc=$('toc'),tocBtn=$('tocBtn'),tocList=$('tocList');
+  let cur=0;
+  function show(i){
+    i=Math.max(0,Math.min(slides.length-1,i));
+    slides[cur].classList.remove('active');
+    cur=i;slides[cur].classList.add('active');slides[cur].scrollTop=0;
+    prevB.disabled=cur===0;nextB.disabled=cur===slides.length-1;
+    prog.style.width=((cur+1)/slides.length*100)+'%';
+    count.textContent=(cur+1)+' / '+slides.length;
+    try{history.replaceState(null,'','#'+(cur+1));}catch(e){}
+  }
+  prevB.onclick=()=>show(cur-1);nextB.onclick=()=>show(cur+1);
+  slides.forEach((s,i)=>{const li=document.createElement('li'),b=document.createElement('button'),n=document.createElement('span');
+    n.textContent=i+1;b.appendChild(n);b.appendChild(document.createTextNode(s.dataset.title));
+    b.onclick=()=>{closeToc();show(i)};li.appendChild(b);tocList.appendChild(li);});
+  function closeToc(){toc.classList.remove('open');tocBtn.setAttribute('aria-expanded','false')}
+  tocBtn.onclick=()=>{const o=toc.classList.toggle('open');tocBtn.setAttribute('aria-expanded',o)};
+  document.addEventListener('keydown',e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+    if(e.key==='Escape'){closeToc();return}
+    if(['ArrowRight','PageDown'].includes(e.key)){e.preventDefault();show(cur+1)}
+    else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(cur-1)}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='A'){e.preventDefault();show(e.shiftKey?cur-1:cur+1)}
+    else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);
+  });
+  let sx=null,sy=null;const stage=$('stage');
+  stage.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  stage.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+    if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&!toc.classList.contains('open'))show(dx<0?cur+1:cur-1);sx=null},{passive:true});
+
+  function res(el,cls,text){el.className='result'+(cls?' '+cls:'');el.textContent=text;}
+  function seg(el,fn){const bs=[...el.querySelectorAll('button')];
+    bs.forEach(b=>b.addEventListener('click',()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b)}));}
+  function btnList(box,items,label,sub,fn){
+    items.forEach((x,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed','false');
+      b.innerHTML='<b></b><span></span>';b.querySelector('b').textContent=label(x,i);b.querySelector('span').textContent=sub(x,i);
+      b.onclick=()=>{[...box.children].forEach(c=>c.setAttribute('aria-pressed',c===b));fn(x,i)};box.appendChild(b);});
+    box.children[0].click();
+  }
+  function rows(box,pairs){box.innerHTML='<table class="mails"><tbody></tbody></table>';const tb=box.querySelector('tbody');
+    pairs.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML='<th></th><td></td>';tr.children[0].textContent=r[0];tr.children[1].textContent=r[1];tb.appendChild(tr);});}
+
+  function tbl(el,cols,rowsData,opt){opt=opt||{};el.innerHTML='';
+    const th=document.createElement('thead'),trh=document.createElement('tr');
+    cols.forEach(c=>{const t=document.createElement('th');t.textContent=c;trh.appendChild(t)});th.appendChild(trh);el.appendChild(th);
+    const tb=document.createElement('tbody');
+    rowsData.forEach((r,ri)=>{const tr=document.createElement('tr');if(opt.rowCls&&opt.rowCls(ri))tr.className=opt.rowCls(ri);
+      r.forEach((v,ci)=>{const td=document.createElement('td');td.textContent=v;if(opt.cellCls&&opt.cellCls(ri,ci))td.className=opt.cellCls(ri,ci);tr.appendChild(td)});tb.appendChild(tr)});el.appendChild(tb)}
+
+  /* ---- cover gears ---- */
+  function gearPath(cx,cy,r,teeth,depth,rot){
+    const pts=[];const step=Math.PI*2/teeth;
+    for(let i=0;i<teeth;i++){const a=rot+i*step;
+      [[0,r-depth],[0.18,r],[0.5,r],[0.68,r-depth]].forEach(([f,rad])=>{const t=a+f*step;pts.push([cx+Math.cos(t)*rad,cy+Math.sin(t)*rad])})}
+    return 'M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z';
+  }
+  (function(){
+    const svg=$('gears'),NS='http://www.w3.org/2000/svg';
+    const add=(d,cls)=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('class',cls);svg.appendChild(p)};
+    add(gearPath(130,150,110,16,18,0),'g1');add(gearPath(272,262,70,10,14,0.2),'g2');
+    [[130,150,36],[272,262,24]].forEach(([x,y,r])=>{const c=document.createElementNS(NS,'circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',r);c.setAttribute('class','hub');svg.appendChild(c)});
+  })();
+
+  /* ---- 2: why calculation was hard ---- */
+  const CL=[
+    {t:'大量の計算',r:[['場面','天文学、航海、測量、工学などで、大量の計算が必要だった。'],['困りごと','人が、紙とペンで、長い時間をかけて計算していた。']]},
+    {t:'数値表',r:[['数値表とは','計算の結果を、あらかじめ表にまとめたもの。'],['困りごと','数値表も、人が計算して作っていた。']]},
+    {t:'計算ミス',r:[['困りごと','人が計算すると、ミスが起きる。'],['影響','表に誤りがあると、その表を使うすべての計算に、影響する。']]},
+    {t:'自動化できないか',r:[['問い','複雑な計算を、自動化できないか？'],['発想','計算の手順が決まっているなら、機械にさせられるのではないか。']]}
+  ];
+  const clb=$('calcBody');
+  btnList($('calc'),CL,(x,i)=>'項目 '+(i+1),x=>x.t,x=>{rows(clb,x.r);});
+
+  /* ---- 4: difference engine animation ---- */
+  const REDUCE=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const E={v:1,d1:3,d2:2,n:1,phase:0,hist:[[1,1,'','']],timer:null,busy:false};
+  const elV=$('vV'),elD1=$('vD1'),elD2=$('vD2');
+  function tween(el,from,to,dur,cb){
+    if(REDUCE||from===to){el.textContent=to;cb&&cb();return}
+    const t0=performance.now();
+    function f(t){const k=Math.min(1,(t-t0)/dur);el.textContent=Math.round(from+(to-from)*k);if(k<1)requestAnimationFrame(f);else cb&&cb()}
+    requestAnimationFrame(f);
+  }
+  function clearHi(){['regD2','regD1','regV'].forEach(i=>$(i).classList.remove('src','dst'));['arrA','arrB'].forEach(i=>$(i).classList.remove('on'))}
+  function drawHist(){
+    const rowsD=E.hist.map((r,i)=>[r[0],r[1],r[2],r[3]]);
+    tbl($('sqTbl'),['数値','2乗','1次差分','2次差分'],rowsD,{cellCls:(ri,ci)=>ri===rowsD.length-1&&ci>0?'hlc':''});
+    const w=$('sqTbl').closest('.sqwrap');if(w)w.scrollTop=w.scrollHeight;
+  }
+  function finished(){return E.n>=10&&E.phase===0}
+  function eq(text){$('eqLine').textContent=text}
+  function stepOnce(done){
+    if(E.busy||finished()){done&&done();return}
+    E.busy=true;clearHi();const dur=REDUCE?0:Math.min(700,(+$('sqSpd').value)*0.4);
+    if(E.phase===0){
+      const old=E.v,add=E.d1;E.v=old+add;E.n++;
+      $('regD1').classList.add('src');$('regV').classList.add('dst');$('arrB').classList.add('on');
+      eq('2乗の値： '+old+' ＋ '+add+' ＝ '+E.v+'　（'+E.n+'の2乗は '+E.v+'）');
+      tween(elV,old,E.v,dur,()=>{
+        const prev=E.hist[E.hist.length-1];
+        const d1=E.v-old;const d2=E.hist.length>=2?d1-(old-E.hist[E.hist.length-2][1]):'';
+        E.hist.push([E.n,E.v,d1,d2]);drawHist();E.phase=1;E.busy=false;done&&done()});
+    }else{
+      const old=E.d1,add=E.d2;E.d1=old+add;
+      $('regD2').classList.add('src');$('regD1').classList.add('dst');$('arrA').classList.add('on');
+      eq('1次差分： '+old+' ＋ '+add+' ＝ '+E.d1+'　（次に足す数が、2ふえる）');
+      tween(elD1,old,E.d1,dur,()=>{E.phase=0;E.busy=false;done&&done()});
+    }
+  }
+  function stopPlay(){if(E.timer){clearInterval(E.timer);E.timer=null}$('sqPlay').textContent='再生'}
+  function updateEnd(){
+    if(finished()){stopPlay();res($('sqRes'),'good','2乗の表が、「足す」だけで、できました。かけ算は一度も使っていません。「2次差分はいつも2」という規則さえ決めておけば、機械は、同じ足し算を繰り返すだけで、次の値を作れます。これが、階差機関の考え方です。');$('sqStep').disabled=true;$('sqPlay').disabled=true}
+    else if(E.n===1&&E.phase===0)res($('sqRes'),'','最初に、値 1、次に足す数 3、いつも同じ数 2 を用意します。「再生」または「1ステップ進める」を押してください。');
+    else res($('sqRes'),'','1ステップ目は「次に足す数」を「2乗の値」に足し、2ステップ目は「いつも同じ数」を「次に足す数」に足します。この2つの足し算を、繰り返します。');
+  }
+  function resetEng(){
+    stopPlay();clearHi();E.v=1;E.d1=3;E.d2=2;E.n=1;E.phase=0;E.hist=[[1,1,'','']];E.busy=false;
+    elV.textContent=1;elD1.textContent=3;elD2.textContent=2;drawHist();
+    eq('最初の値 1、次に足す数 3、2次差分 2');$('sqStep').disabled=false;$('sqPlay').disabled=false;updateEnd();
+  }
+  $('sqStep').onclick=()=>{stopPlay();stepOnce(updateEnd)};
+  $('sqPlay').onclick=()=>{
+    if(E.timer){stopPlay();return}
+    $('sqPlay').textContent='一時停止';
+    const tick=()=>{stepOnce(updateEnd)};
+    tick();E.timer=setInterval(()=>{if(finished())stopPlay();else tick()},+$('sqSpd').value);
+  };
+  $('sqSpd').onchange=()=>{if(E.timer){clearInterval(E.timer);E.timer=setInterval(()=>{if(finished())stopPlay();else stepOnce(updateEnd)},+$('sqSpd').value)}};
+  $('sqReset').onclick=resetEng;resetEng();
+
+  /* ---- 5: timeline ---- */
+  const TL=[
+    {t:'1791 / 1815',s:'二人の誕生',r:[['出来事','1791年にバベッジが、1815年にエイダが、生まれる。'],['補足','エイダは、詩人バイロン卿の娘。数学に強い関心を持った。']]},
+    {t:'1833',s:'出会い',r:[['出来事','17歳のエイダが、バベッジと出会う。'],['その後','バベッジの機械式計算機の構想に興味を持ち、解析機関の理解を深めていく。']]},
+    {t:'1843',s:'論文と、ノート',r:[['出来事','解析機関についての論文を翻訳し、独自の詳細な解説（ノート）を加えて発表する。'],['ポイント','ノートの中に、ベルヌーイ数を計算する手順が書かれていた。']]},
+    {t:'1852',s:'エイダの死',r:[['出来事','エイダが、36歳で亡くなる。'],['補足','解析機関は、完成しないままだった。']]}
+  ];
+  const tlb=$('tlBody');
+  btnList($('tl'),TL,x=>x.t,x=>x.s,x=>{rows(tlb,x.r);});
+
+  /* ---- 6: engines ---- */
+  const EN=[
+    {rows:[['何をする','特定の計算（多項式の値を、差分で求める）を、自動化する。'],['手順','計算の手順が、機械の構造で、決まっている。'],['主な目的','数値表を、自動で作ること。']]},
+    {rows:[['何をする','さまざまな計算を実行する、汎用的な機械を構想した。'],['手順','命令（パンチカード）によって、処理を変えられる。'],['主な目的','数値表だけでなく、多様な処理を行うこと。']]}
+  ];
+  const PARTS=[['ストア','記憶装置にあたる','数値を、しまっておく場所。'],['ミル','計算装置にあたる','足し算・かけ算などを、行う部分。'],['パンチカード','命令を与える','穴の並びで、機械への指示を表す。'],['制御','処理の順序を決める','どの順番で、何を行うかを管理する。']];
+  function showEng(k){
+    rows($('engBody'),EN[k].rows);
+    const pb=$('engParts');pb.innerHTML='';
+    if(k===1)PARTS.forEach(p=>{const c=document.createElement('div');c.className='card';c.innerHTML='<div class="n"></div><h3></h3><p></p>';c.querySelector('.n').textContent=p[1];c.querySelector('h3').textContent=p[0];c.querySelector('p').textContent=p[2];pb.appendChild(c)});
+  }
+  seg($('segEng'),b=>showEng(+b.dataset.e));showEng(0);
+
+  /* ---- 7: program ---- */
+  const PG=[
+    {t:'1843年の論文',r:[['出来事','解析機関についての論文（フランス語）を、エイダが英語に翻訳した。'],['特徴','原文より長い、独自の詳細な解説（ノート）を、加えた。']]},
+    {t:'ベルヌーイ数',r:[['内容','ノートの中で、ベルヌーイ数という数列を、解析機関で計算する手順を、具体的に書いた。'],['意味','現在のプログラムに相当する、アルゴリズム（手順）を示したものとされる。']]},
+    {t:'注意：実行はされていない',r:[['事実','解析機関は、当時、完成していなかった。'],['影響','エイダのプログラムは、実機の上で、実行されたものではない。']]},
+    {t:'もう1つの功績',r:[['功績','手順を書いただけでなく、この機械の汎用的な可能性を、考察したこと。'],['次のページ','その考察が、「計算以外も扱える」という見通し。']]}
+  ];
+  const pgb=$('progBody');
+  btnList($('prog'),PG,(x,i)=>'項目 '+(i+1),x=>x.t,x=>{rows(pgb,x.r);});
+
+  /* ---- 8: insight ---- */
+  const IN=[
+    {t:'数値',r:[['エイダの時代の見方','数値の計算は、機械の基本の仕事。'],['現在','科学計算、会計、統計など。']]},
+    {t:'文字・記号',r:[['エイダの時代の見方','数だけでなく、記号の操作も、規則で表せる。'],['現在','文書の編集、検索、データの処理。']]},
+    {t:'音楽',r:[['エイダの時代の見方','音の関係が、規則で表せるなら、機械が、音楽のような作品を作る可能性がある。'],['現在','デジタル音楽、作曲や演奏の支援、音楽の生成。']]},
+    {t:'さまざまな情報',r:[['エイダの時代の見方','規則で表せる情報なら、機械が、処理できるかもしれない。'],['現在','画像、動画、文章など、あらゆる情報の処理と、生成AI。']]}
+  ];
+  const inb=$('insBody');
+  btnList($('ins'),IN,(x,i)=>'扱うもの '+(i+1),x=>x.t,x=>{rows(inb,x.r);});
+
+  /* ---- 9: then and now ---- */
+  tbl($('nowTbl'),['19世紀の構想','現代'],[
+    ['数値計算','高度な科学計算'],
+    ['記号の操作','データ処理'],
+    ['音楽の表現','デジタル音楽'],
+    ['命令による処理','プログラミング'],
+    ['情報の処理','生成AI・AIエージェント']],{});
+
+  const h=parseInt(location.hash.slice(1),10);slides[0].classList.add('active');show(isNaN(h)?0:h-1);
+})();
+</script>
+</body>
+</html>
