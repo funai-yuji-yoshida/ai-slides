@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AIを導入する会社から、AIを前提に作り直す会社へ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F6F9; --surface:#FFFFFF; --ink:#1C2430; --sub:#5B6676; --line:#D9DEE7;
+  --indigo:#2B3A8C; --indigo-soft:#E3E7F6; --on-indigo:#FFFFFF; --mark:#F2C230; --mark-soft:#FDF3CF;
+  --code-bg:#1E2540; --code-ink:#E6E9F2;
+  --ok:#1F7A5A; --ok-soft:#DDF1E8; --ng:#B3412F; --ng-soft:#F7E1DC;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12151F; --surface:#1A1F2E; --ink:#E8EBF2; --sub:#9AA3B5; --line:#2C3346;
+    --indigo:#8C9BEA; --indigo-soft:#262E4C; --on-indigo:#12151F; --mark-soft:#3A3320;
+    --code-bg:#0B0E18; --code-ink:#DCE1EE;
+    --ok:#5BC79E; --ok-soft:#1B3A30; --ng:#E98572; --ng-soft:#432520;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12151F; --surface:#1A1F2E; --ink:#E8EBF2; --sub:#9AA3B5; --line:#2C3346;
+  --indigo:#8C9BEA; --indigo-soft:#262E4C; --on-indigo:#12151F; --mark-soft:#3A3320;
+  --code-bg:#0B0E18; --code-ink:#DCE1EE;
+  --ok:#5BC79E; --ok-soft:#1B3A30; --ng:#E98572; --ng-soft:#432520;
+}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);overflow:hidden;
+  font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+  font-size:clamp(15px,1.45vw,19px);line-height:1.75;-webkit-font-smoothing:antialiased}
+code,pre{font-family:"JetBrains Mono","Zen Kaku Gothic New",Consolas,monospace}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--indigo)}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+
+.deck{position:relative;height:100%;display:flex;flex-direction:column}
+.stage{position:relative;flex:1;min-height:0}
+.slide{position:absolute;inset:0;overflow-y:auto;display:none;padding:clamp(24px,4vw,56px) clamp(20px,5vw,72px)}
+.slide.active{display:flex;flex-direction:column;animation:fade .35s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.slide.active{animation:none}*{transition:none!important}}
+.inner{width:100%;max-width:1120px;margin:auto}
+
+/* controls */
+.bar{display:flex;align-items:center;gap:12px;padding:10px clamp(14px,3vw,32px);border-top:1px solid var(--line);background:var(--surface)}
+.bar .navbtn{border:1px solid var(--line);background:transparent;border-radius:6px;padding:6px 14px;font-size:15px;white-space:nowrap}
+.bar .navbtn:hover:not(:disabled){border-color:var(--indigo)}
+.bar .navbtn:disabled{opacity:.35;cursor:default}
+.hide-sm{display:inline}
+@media (max-width:620px){.hide-sm{display:none}}
+.progress{flex:1;height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.progress span{display:block;height:100%;width:0;background:var(--indigo);transition:width .3s}
+.count{font-size:14px;color:var(--sub);min-width:4.5em;text-align:right;font-variant-numeric:tabular-nums}
+.toc{position:absolute;inset:0;background:var(--bg);z-index:5;display:none;overflow-y:auto;padding:40px clamp(20px,5vw,72px)}
+.toc.open{display:block}
+.toc ol{max-width:720px;margin:0 auto;padding:0;list-style:none}
+.toc li button{width:100%;text-align:left;border:none;border-bottom:1px solid var(--line);background:none;padding:12px 4px;display:flex;gap:16px}
+.toc li button span{color:var(--sub);min-width:2em;font-variant-numeric:tabular-nums}
+.toc h2{max-width:720px;margin:0 auto 16px}
+
+/* type */
+h1{font-size:clamp(34px,6vw,72px);font-weight:900;line-height:1.2;margin:0 0 20px}
+h2{font-size:clamp(26px,3.6vw,44px);font-weight:900;line-height:1.3;margin:0 0 6px}
+h3{font-size:clamp(18px,1.9vw,23px);font-weight:900;margin:0 0 6px;line-height:1.45}
+p{margin:0 0 12px}
+.def{font-size:clamp(17px,1.9vw,23px);color:var(--sub);margin:0 0 24px}
+.tag{display:inline-block;font-size:14px;font-weight:700;color:var(--indigo);background:var(--indigo-soft);border-radius:4px;padding:1px 10px;margin-bottom:10px}
+.note{font-size:14px;color:var(--sub)}
+mark{background:linear-gradient(transparent 62%,var(--mark) 62%);color:inherit;padding:0 2px}
+.msg{margin-top:22px;padding:16px 0;border-top:2px solid var(--ink);font-size:clamp(18px,2.2vw,28px);font-weight:900;line-height:1.5}
+
+/* cover */
+.cover .inner{max-width:900px}
+.cover .rule{width:72px;height:6px;background:var(--indigo);margin:28px 0 22px}
+.cover .sub{font-size:clamp(18px,2.4vw,28px);font-weight:700;margin:0 0 10px}
+.cover .org{color:var(--sub);font-size:15px;margin-top:36px}
+
+/* common blocks */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--indigo);border-radius:8px;padding:16px 18px}
+.card p{margin:0;color:var(--sub);font-size:.95em}
+.card .n{font-size:14px;font-weight:700;color:var(--indigo)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:14px;background:var(--surface)}
+.seg button{border:none;border-right:1px solid var(--line);background:transparent;padding:7px 16px;font-size:15px}
+.seg button:last-child{border-right:none}
+.seg button[aria-pressed="true"]{background:var(--indigo);color:var(--on-indigo)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:820px){.cols{grid-template-columns:1fr}}
+.pre{background:var(--code-bg);color:var(--code-ink);border-radius:8px;padding:14px 16px;font-size:.9em;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.ok{color:var(--ok);font-weight:700}.ng{color:var(--ng);font-weight:700}
+.verdict{display:inline-block;font-size:13px;font-weight:700;border-radius:4px;padding:0 8px;margin-right:6px}
+.verdict.ok{background:var(--ok-soft)}.verdict.ng{background:var(--ng-soft)}
+
+/* timeline */
+.tl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tl button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 12px;font-size:14px;line-height:1.35;text-align:left}
+.tl button b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.tl button span{color:var(--sub);font-size:12.5px}
+.tl button[aria-pressed="true"]{background:var(--indigo);border-color:var(--indigo);color:var(--on-indigo)}
+.tl button[aria-pressed="true"] span{color:inherit;opacity:.85}
+.era{display:inline-block;font-size:13px;font-weight:700;border-radius:4px;padding:0 8px;background:var(--mark-soft);margin-bottom:6px}
+.detail h3{font-size:clamp(20px,2.3vw,28px)}
+
+/* rule vs learn */
+.mails{width:100%;border-collapse:collapse;font-size:.95em}
+.mails th,.mails td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.mails th{font-size:13px;color:var(--sub);font-weight:700}
+
+/* next token */
+.gen{font-size:clamp(22px,3vw,36px);font-weight:700;margin:6px 0 14px;min-height:1.6em;overflow-wrap:anywhere}
+.gen .new{background:var(--mark-soft);border-radius:4px;padding:0 4px}
+.cands{display:grid;gap:8px;margin-bottom:12px}
+.cand{display:grid;grid-template-columns:5.5em 1fr 3.2em;gap:10px;align-items:center;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 12px;text-align:left}
+.cand:hover:not(:disabled){border-color:var(--indigo)}
+.cand:disabled{cursor:default;opacity:.55}
+.cand .w{font-weight:700}
+.cand .tr{height:14px;background:var(--indigo-soft);border-radius:3px;overflow:hidden}
+.cand .tr i{display:block;height:100%;background:var(--indigo)}
+.cand .p{text-align:right;font-variant-numeric:tabular-nums;font-size:.9em}
+.row-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--indigo);background:var(--indigo);color:var(--on-indigo);border-radius:8px;padding:7px 16px;font-weight:700;font-size:15px}
+.btn.ghost{background:transparent;color:var(--indigo)}
+.result{margin-top:12px;padding:10px 14px;border-radius:8px;border-left:5px solid var(--line);background:var(--bg);min-height:3.2em}
+.result.good{background:var(--ok-soft);border-color:var(--ok)}
+.result.bad{background:var(--ng-soft);border-color:var(--ng)}
+
+/* tokens */
+.flow{display:grid;gap:10px}
+.flowrow{display:grid;grid-template-columns:7em 1fr;gap:12px;align-items:center}
+.flowrow>b{font-size:14px;color:var(--sub)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--ink);border-radius:6px;padding:3px 10px;background:var(--surface);font-weight:700}
+.chip.id{font-family:"JetBrains Mono",monospace;font-weight:400;border-color:var(--line);color:var(--sub);background:var(--bg);font-size:.9em}
+@media (max-width:620px){.flowrow{grid-template-columns:1fr;gap:4px}}
+
+/* attention */
+.sent{display:flex;flex-wrap:wrap;gap:4px 2px;font-size:clamp(20px,2.6vw,32px);font-weight:700;margin:10px 0 16px;line-height:2.2}
+.w-btn{border:none;background:transparent;border-radius:6px;padding:0 6px;font-weight:700;font-size:inherit;position:relative}
+.w-btn.pick{outline:2px solid var(--indigo);background:var(--indigo-soft)}
+.w-btn .wt{position:absolute;left:50%;top:-1.15em;transform:translateX(-50%);font-size:13px;font-weight:700;color:var(--on-indigo);background:var(--indigo);border-radius:3px;padding:0 6px;line-height:1.5;white-space:nowrap}
+
+/* stages */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.steps button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:10px 14px;text-align:left;border-top:4px solid var(--line)}
+.steps button b{display:block;font-size:13px;color:var(--sub)}
+.steps button[aria-pressed="true"]{border-color:var(--indigo);border-top-color:var(--indigo);background:var(--indigo-soft)}
+@media (max-width:620px){.steps{grid-template-columns:1fr}}
+
+/* hallucination */
+.bubble{border-radius:10px;padding:14px 16px;margin-bottom:10px;background:var(--bg);border:1px solid var(--line)}
+.bubble.q{background:var(--indigo-soft);border-color:transparent}
+.bubble.ai{border-left:5px solid var(--indigo)}
+.bubble.ai.bad{border-left-color:var(--ng);background:var(--ng-soft)}
+.bubble.ai.good{border-left-color:var(--ok);background:var(--ok-soft)}
+.bubble small{display:block;color:var(--sub);font-size:13px;margin-bottom:2px}
+
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.checks li{display:grid;grid-template-columns:2.2em 1fr;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+.checks li>span{font-weight:900;font-size:1.3em;color:var(--indigo);line-height:1.3}
+.checks b{display:block}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.links a{display:inline-block;background:var(--mark-soft);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;border-radius:6px;padding:4px 12px}
+.links a:hover{text-decoration:underline}
+
+
+/* simpson */
+.el{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 16px;font-weight:700}
+.el[aria-pressed="true"]{background:var(--indigo);color:var(--on-indigo);border-color:var(--indigo)}
+.el:disabled{cursor:default}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.brow{display:grid;grid-template-columns:8em 1fr;gap:6px 12px;align-items:center;margin:10px 0}
+.brow .tr{height:22px;background:var(--indigo-soft);border-radius:4px;overflow:hidden}
+.brow .tr i{display:block;height:100%;background:var(--sub);border-radius:4px}
+.brow .tr i.win{background:var(--indigo)}
+.brow .bv{grid-column:2;font-variant-numeric:tabular-nums;font-size:.95em}
+@media (max-width:620px){.brow{grid-template-columns:1fr}.brow .bv{grid-column:1}}
+input[type=range]{accent-color:var(--indigo)}
+.mails th{width:6em;white-space:nowrap}
+.steps5{grid-template-columns:repeat(5,1fr)}
+@media (max-width:820px){.steps5{grid-template-columns:1fr}}
+.checks li[role=checkbox][aria-checked=true]{border-color:var(--ok);background:var(--ok-soft)}
+.checks li[role=checkbox]:hover{border-color:var(--indigo)}
+.chart{width:100%;height:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;display:block}
+.chart text{fill:var(--sub);font-size:12px;font-family:inherit}
+.chart .ax{stroke:var(--sub);stroke-width:1}
+.chart .gr{stroke:var(--line);stroke-width:1}
+.chart .pt{fill:var(--indigo);stroke:var(--surface);stroke-width:1.5}
+.chart .pt.out{fill:var(--ng)}
+.chart .pt.hol{fill:transparent;stroke:var(--indigo);stroke-width:2}
+.chart .ln{stroke:var(--mark);stroke-width:3.5;stroke-linecap:round}
+.chart .ln.dash{stroke:var(--sub);stroke-width:2;stroke-dasharray:6 5}
+.chart .cv{fill:none;stroke:var(--mark);stroke-width:3.5;stroke-linejoin:round}
+.chart.fig{background:var(--surface)}
+.chart .fgsq{fill:var(--sub);fill-opacity:.22;stroke:var(--sub);stroke-width:1.5}
+.chart .fgln{stroke:var(--ink);stroke-width:5;stroke-linecap:round}
+.chart .fgrs{stroke:var(--ink);stroke-width:4}
+.chart .fgpt{fill:var(--ink)}
+.chart .fgax{stroke:var(--ink);stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.chart .fgtx{fill:var(--sub);font-size:24px;font-weight:700}
+.chart .fgttl{fill:var(--ink);font-size:28px;font-weight:900}
+.chart .fgpill{fill:var(--surface);stroke:var(--ink);stroke-width:4}
+.chart .sq{fill:var(--ng);fill-opacity:.2;stroke:var(--ng);stroke-width:1}
+.chart .rs{stroke:var(--ng);stroke-width:2;opacity:.75}
+.mails th{width:6em}
+.steps-list{margin:0 0 12px;padding-left:1.2em}
+.steps-list li{margin-bottom:4px}
+.bigword{font-size:clamp(28px,5vw,56px);font-weight:900;min-height:1.6em;line-height:1.5;margin:6px 0;overflow-wrap:anywhere}
+.ta{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-top:6px}
+.poscells{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+@media (max-width:620px){.poscells{grid-template-columns:repeat(3,1fr)}}
+.pc{border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:.9em}
+.pc b{display:block;font-size:12px;color:var(--sub)}
+.pc.ok{background:var(--ok-soft);border-color:var(--ok)}.pc.ng{background:var(--ng-soft);border-color:var(--ng)}
+.chart .cv.b{stroke:var(--sub);stroke-dasharray:8 6}
+.chart .lb{fill:var(--indigo);font-weight:700;font-size:13px}
+.btn:disabled{opacity:.4;cursor:default}
+.tblwrap{overflow-x:auto}
+.dbt{border-collapse:collapse;width:100%;font-size:.92em;background:var(--surface)}
+.dbt th,.dbt td{border:1px solid var(--line);padding:6px 10px;text-align:left;white-space:nowrap}
+.dbt thead th{background:var(--indigo-soft);font-size:13px}
+.dbt tr.types th{background:var(--mark-soft);font-weight:400;font-size:12px;color:var(--sub)}
+.dbt.whole{outline:3px solid var(--mark);outline-offset:2px}
+.dbt .hl{background:var(--mark-soft);box-shadow:inset 0 0 0 2px var(--mark)}
+.dbt tr.hlrow td{background:var(--mark-soft)}
+.dbt .bad{background:var(--ng-soft);color:var(--ng);font-weight:700}
+.btn.ghost{background:transparent}
+.rkpanel{padding:10px 14px}
+.rkwrap{display:grid;gap:3px}
+.rkwrap.tall{max-height:300px;overflow-y:auto;padding-right:6px}
+.rkrow{display:grid;grid-template-columns:3em 6.5em 1fr 3.2em;gap:8px;align-items:center;font-size:14px}
+.rkrow .rn{color:var(--sub);text-align:right;font-variant-numeric:tabular-nums}
+.rkrow .rv{font-variant-numeric:tabular-nums;text-align:right}
+.rkrow .rt{height:14px;background:var(--indigo-soft);border-radius:3px;overflow:hidden}
+.rkrow .rt i{display:block;height:100%;background:var(--sub);border-radius:3px}
+.rkrow.jp{font-weight:900}
+.rkrow.jp .rt i{background:var(--indigo)}
+.rkrow.jp .rc{background:var(--mark-soft);border-radius:3px;padding:0 4px}
+.rkrow.avg{color:var(--sub);font-style:italic}
+.rkrow.avg .rt i{background:repeating-linear-gradient(90deg,var(--mark) 0 6px,transparent 6px 10px)}
+.btn.ghost{background:transparent}
+body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
+h1,h2,h3,.sub,.def{text-wrap:balance}
+p,li,td{text-wrap:pretty}
+</style>
+</head>
+<body>
+<div class="deck">
+<div class="stage" id="stage">
+
+<!-- 1 -->
+<section class="slide cover" data-title="AIを導入する会社から、AIを前提に作り直す会社へ">
+ <div class="inner">
+  <h1>AIを「導入」するのではなく、<br>AIを前提に会社の仕組みを<br>再設計する</h1>
+  <p class="sub">日本の労働生産性と、AI時代の企業変革</p>
+  <div class="rule"></div>
+  <p>日本の労働生産性は、なぜ低いのか。AIは、それをどう変えられるのか。公表されている国際比較の数字から、「ツールを入れるだけ」では足りない理由と、これから企業に必要な動き方を、整理します。</p>
+  <p class="note">数値は、日本生産性本部とOECDの公表資料にもとづく、2026年12月時点の整理です。各数字の年次・対象の違いに注意して、読んでください。</p>
+  <p class="org">船井総合研究所 AIソリューション開発室</p>
+ </div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-title="結論：必要なのは、AIの導入ではなく、再設計">
+ <div class="inner">
+  <span class="tag">結論</span>
+  <h2>結論：必要なのは、AIの導入ではなく、再設計</h2>
+  <p class="def">日本の生産性は、従業員の努力や労働時間だけの問題ではありません。資本、デジタル技術の使い方、業務の進め方、経営の力、企業の新陳代謝が、重なった、構造的な課題です。</p>
+  <div class="cards">
+   <div class="card"><div class="n">① 人</div><h3>能力を高める</h3><p>AIを理解し、課題を見つけ、出力を確かめて、業務に組み込める人を増やす。</p></div>
+   <div class="card"><div class="n">② 仕組み</div><h3>業務を作り変える</h3><p>不要な業務、重複入力、転記、承認を見直し、AIが働くことを前提に、流れを設計する。</p></div>
+   <div class="card"><div class="n">③ 経営</div><h3>あり方を変える</h3><p>顧客への提供価値や、収益の上げ方まで、見直す。</p></div>
+  </div>
+  <p class="msg">ツール導入や操作研修だけで<mark>終わらせない</mark>。</p>
+ </div>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-title="労働生産性とは何か">
+ <div class="inner">
+  <span class="tag">基礎</span>
+  <h2>労働生産性とは：何を測る指標か</h2>
+  <p class="def">労働生産性は、「どれだけの付加価値を、どれだけの労働で生み出したか」を表す指標です。指標を選んで確認しましょう。</p>
+  <div class="steps" id="lp" role="group" aria-label="指標"></div>
+  <div class="panel" id="lpBody" aria-live="polite"></div>
+  <p class="note">この指標は、個人の仕事の速さや勤勉さを、直接測るものではありません。産業構造、資本設備、技術、組織運営、価格・付加価値の構成などを含む、経済全体の成果を示します。</p>
+ </div>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-title="国際比較：日本の現在地">
+ <div class="inner">
+  <span class="tag">国際比較</span>
+  <h2>国際比較：日本の現在地</h2>
+  <p class="def">2024年の時間当たり労働生産性（購買力平価換算、米ドル）です。日本は、OECD加盟38か国中28位でした。</p>
+  <div class="cards" style="margin-bottom:12px">
+   <div class="card"><div class="n">日本</div><h3>60.1ドル</h3><p>38か国中28位</p></div>
+   <div class="card"><div class="n">OECD平均</div><h3>79.4ドル</h3><p>日本は平均の約75.7％</p></div>
+   <div class="card"><div class="n">米国</div><h3>116.5ドル</h3><p>日本は米国の約51.6％</p></div>
+   <div class="card"><div class="n">ドイツ</div><h3>98.9ドル</h3><p>日本はドイツの約60.8％</p></div>
+  </div>
+  <div class="seg" id="segRk" role="group" aria-label="表示">
+   <button type="button" data-k="0" aria-pressed="true">主要国で見る</button>
+   <button type="button" data-k="1" aria-pressed="false">全38か国で見る</button>
+  </div>
+  <div class="panel rkpanel"><div id="rkBars" aria-label="国別の時間当たり労働生産性"></div></div>
+  <p class="note">出典：日本生産性本部『労働生産性の国際比較2025』（2024年データ）。OECD平均は、ランキング外の参考値です。</p>
+ </div>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-title="数字から読み取れること">
+ <div class="inner">
+  <span class="tag">読み取り</span>
+  <h2>数字から、読み取れること</h2>
+  <p class="def">順位だけでなく、「差の大きさ」「伸びの勢い」「産業ごとの違い」も、あわせて見ます。項目を選んで確認しましょう。</p>
+  <div class="steps" id="rd" role="group" aria-label="読み取り"></div>
+  <div class="panel" id="rdBody" aria-live="polite"></div>
+ </div>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-title="生産性を制約する5つの構造要因">
+ <div class="inner">
+  <span class="tag">構造要因</span>
+  <h2>生産性を制約する、5つの構造要因</h2>
+  <p class="def">OECDの2026年の対日経済審査などは、日本の生産性の伸び悩みを、次のような構造要因から説明しています。選んで確認しましょう。</p>
+  <div class="steps steps5" id="cs" role="group" aria-label="構造要因"></div>
+  <div class="panel" id="csBody" aria-live="polite"></div>
+ </div>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-title="デジタル化は、置き換えで止まりやすい">
+ <div class="inner">
+  <span class="tag">デジタルとAI</span>
+  <h2>デジタル化は、「置き換え」で止まりやすい</h2>
+  <p class="def">紙をデータにする、手作業をシステムにする。これだけでは、業務の進め方も、競争力も、変わりません。AIの活用にも、差が出ています。</p>
+  <div class="cards">
+   <div class="card"><div class="n">規模による差</div><h3>導入率に、約3倍の差</h3><p>デジタル技術の導入率は、従業員1,000人超の大企業で約90％、100人未満の企業で約30％。（OECD）</p></div>
+   <div class="card"><div class="n">生成AIの利用</div><h3>企業の利用は、日本55％</h3><p>ドイツ・米国は90％超と報告されている。特に中小企業で、活用が低い。（企業調査の定義に依存）</p></div>
+   <div class="card"><div class="n">人材</div><h3>AI人材の不足</h3><p>AI関連人材の不足を導入の障壁に挙げる頻度が、日本企業は米国企業の約3倍、とOECDは述べる。</p></div>
+  </div>
+  <p class="msg">道具を配るだけでなく、<mark>課題を定義し、出力を検証し、業務に組み込む人</mark>が要る。</p>
+  <p class="note">生成AIを使ったことがある個人は27％（2024年調査）。企業の利用率とは、定義も対象も違うため、混同しないでください。</p>
+ </div>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-title="AIは、魔法の道具ではない">
+ <div class="inner">
+  <span class="tag">補完資産</span>
+  <h2>AIは、単独で成果を生む「魔法の道具」ではない</h2>
+  <p class="def">OECDは、AIの生産性効果を実現するには、ICTインフラに加えて、経営能力、人的資本、リーダーシップ、問題解決能力への投資が必要だとしています。AIは、組織・人材・プロセスとの補完関係で、価値を生みます。</p>
+  <div class="seg" id="segCmp" role="group" aria-label="比べ方">
+   <button type="button" data-c="0" aria-pressed="true">AIを導入する</button>
+   <button type="button" data-c="1" aria-pressed="false">AIを前提に再設計する</button>
+  </div>
+  <div class="cols">
+   <div class="panel"><h3 id="cmpT1"></h3><div class="pre" id="cmpA"></div></div>
+   <div class="panel"><h3>起きること</h3><div class="pre" id="cmpB"></div></div>
+  </div>
+  <div class="result" id="cmpRes" aria-live="polite"></div>
+ </div>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-title="4つの段階：デジタル化から、価値の再発明へ">
+ <div class="inner">
+  <span class="tag">進め方</span>
+  <h2>4つの段階：デジタル化から、価値の再発明へ</h2>
+  <p class="def">AIを前提にした再設計は、4つの段階で考えられます。段階を選んで確認しましょう。</p>
+  <div class="steps" id="st4" role="group" aria-label="段階"></div>
+  <div class="panel" id="st4Body" aria-live="polite"></div>
+  <p class="note">この4段階は、必ずしも一本道ではありません。企業の成熟度や課題に応じて、業務診断から始める場合も、特定の業務でAIを試すことから始める場合もあります。大切なのは、導入したツールの数ではなく、業務の成果と事業の成果で、評価することです。</p>
+ </div>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-title="時間削減だけでは、足りない">
+ <div class="inner">
+  <span class="tag">落とし穴</span>
+  <h2>「時間の削減」だけでは、足りない</h2>
+  <p class="def">AIで業務時間が減っても、それだけでは、付加価値や収益は増えません。減った時間を、どう使うかで、結果が分かれます。切り替えて確かめましょう。</p>
+  <div class="seg" id="segTm" role="group" aria-label="使い道">
+   <button type="button" data-t="0" aria-pressed="true">減った時間を、そのままにする</button>
+   <button type="button" data-t="1" aria-pressed="false">減った時間を、価値づくりに再配分する</button>
+  </div>
+  <div class="panel"><div class="pre" id="tmBody"></div></div>
+  <div class="result" id="tmRes" aria-live="polite"></div>
+ </div>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-title="追うべきKPI">
+ <div class="inner">
+  <span class="tag">測り方</span>
+  <h2>企業が追うべきKPI：3つの層をセットで</h2>
+  <p class="def">AI導入の成果を、削減時間だけで評価しないために、領域ごとにKPIを決めます。領域を選んで確認しましょう。</p>
+  <div class="steps steps5" id="kpi" role="group" aria-label="KPI"></div>
+  <div class="panel" id="kpiBody" aria-live="polite"></div>
+  <p class="msg">時間削減 ＋ 品質・顧客体験 ＋ <mark>付加価値・収益</mark>。</p>
+ </div>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-title="進め方：小さく試し、再設計し、定着させる">
+ <div class="inner">
+  <span class="tag">ロードマップ</span>
+  <h2>進め方の例：小さく試し、再設計し、定着させる</h2>
+  <p class="def">いきなり全社で変えるのではなく、問題を見つけ、小さく試し、仕組みを作り変えて、広げます。フェーズを選んで確認しましょう。</p>
+  <div class="steps steps5" id="rm" role="group" aria-label="フェーズ"></div>
+  <div class="panel" id="rmBody" aria-live="polite"></div>
+  <p class="note">期間は、企業規模・業務の複雑さ・システム環境に応じて、決めます。固定の日数を、一律に当てはめるものではありません。</p>
+ </div>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-title="リスクと、読み方の注意">
+ <div class="inner">
+  <span class="tag">注意点</span>
+  <h2>リスクと、数字を読むときの注意</h2>
+  <p class="def">数字を正しく読み、AIを安全に進めるための留意点です。項目を選んで確認しましょう。</p>
+  <div class="steps" id="rk" role="group" aria-label="注意点"></div>
+  <div class="panel" id="rkBody" aria-live="polite"></div>
+ </div>
+</section>
+
+<!-- 14 -->
+<section class="slide" data-title="自社に問いかける">
+ <div class="inner">
+  <span class="tag">自社への問い</span>
+  <h2>自社に、問いかけてみる</h2>
+  <p class="def">「導入した」で終わっていないかを、確かめる問いです。考えたものに、チェックを入れましょう。</p>
+  <ul class="checks" id="qs"></ul>
+  <div class="result" id="qsRes" aria-live="polite" style="margin-top:12px"></div>
+ </div>
+</section>
+
+<!-- 15 -->
+<section class="slide" data-title="まとめ">
+ <div class="inner">
+  <span class="tag">まとめ</span>
+  <h2>まとめ</h2>
+  <ul class="checks">
+   <li><span>1</span><div><b>日本の生産性は、構造的な課題</b>2024年は60.1ドルでOECD38か国中28位。努力や労働時間だけの問題ではない。</div></li>
+   <li><span>2</span><div><b>デジタル化は、置き換えで止まりやすい</b>AIの活用・投資・人材にも、差がある。</div></li>
+   <li><span>3</span><div><b>AIは、単独では成果を生まない</b>人材・業務プロセス・経営と、組み合わせて、価値になる。</div></li>
+   <li><span>4</span><div><b>AI導入ではなく、AIを前提にした再設計</b>デジタル化 → 業務再設計 → AIによる拡張 → 価値の再発明。</div></li>
+   <li><span>5</span><div><b>成果は、時間削減だけで測らない</b>品質・顧客体験・付加価値・収益まで、KPIで見る。</div></li>
+  </ul>
+  <p class="msg">AIを<mark>入れる</mark>のではなく、AIが働く前提で<mark>会社を作り直す</mark>。</p>
+  <div class="panel" style="margin-top:12px"><h3>主な出典</h3>
+   <p style="margin:0;font-size:.92em">日本生産性本部『労働生産性の国際比較2025』（2025年12月）／日本生産性本部『産業別労働生産性水準の国際比較2024』（2024年12月）／OECD, <i>Economic Surveys: Japan 2026</i>／OECD, <i>Fostering an inclusive digital transformation as AI spreads among firms</i>（2024）／OECD, <i>SME digitalisation for competitiveness</i>（2025）／OECD, <i>Skills in the AI age</i>（2026）</p></div>
+  <p class="note">本ページは、公表資料にもとづく整理です。数値の年次・対象・定義の違いに注意し、原典で確認したうえで、お使いください。</p>
+ </div>
+</section>
+
+<div class="toc" id="toc"><h2>目次</h2><ol id="tocList"></ol></div>
+</div>
+
+<nav class="bar" aria-label="スライド操作">
+ <a class="navbtn" href="../../" style="text-decoration:none;color:inherit">一覧</a>
+ <button class="navbtn" id="tocBtn" aria-expanded="false">目次</button>
+ <button class="navbtn" id="prev" aria-label="前のスライド">←<span class="hide-sm"> 前へ</span></button>
+ <div class="progress"><span id="prog"></span></div>
+ <span class="count" id="count"></span>
+ <button class="navbtn" id="next" aria-label="次のスライド"><span class="hide-sm">次へ </span>→</button>
+</nav>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const slides=[...document.querySelectorAll('.slide')];
+  const prevB=$('prev'),nextB=$('next'),prog=$('prog'),count=$('count');
+  const toc=$('toc'),tocBtn=$('tocBtn'),tocList=$('tocList');
+  let cur=0;
+  function show(i){
+    i=Math.max(0,Math.min(slides.length-1,i));
+    slides[cur].classList.remove('active');
+    cur=i;slides[cur].classList.add('active');slides[cur].scrollTop=0;
+    prevB.disabled=cur===0;nextB.disabled=cur===slides.length-1;
+    prog.style.width=((cur+1)/slides.length*100)+'%';
+    count.textContent=(cur+1)+' / '+slides.length;
+    try{history.replaceState(null,'','#'+(cur+1));}catch(e){}
+  }
+  prevB.onclick=()=>show(cur-1);nextB.onclick=()=>show(cur+1);
+  slides.forEach((s,i)=>{const li=document.createElement('li'),b=document.createElement('button'),n=document.createElement('span');
+    n.textContent=i+1;b.appendChild(n);b.appendChild(document.createTextNode(s.dataset.title));
+    b.onclick=()=>{closeToc();show(i)};li.appendChild(b);tocList.appendChild(li);});
+  function closeToc(){toc.classList.remove('open');tocBtn.setAttribute('aria-expanded','false')}
+  tocBtn.onclick=()=>{const o=toc.classList.toggle('open');tocBtn.setAttribute('aria-expanded',o)};
+  document.addEventListener('keydown',e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+    if(e.key==='Escape'){closeToc();return}
+    if(['ArrowRight','PageDown'].includes(e.key)){e.preventDefault();show(cur+1)}
+    else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(cur-1)}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='A'){e.preventDefault();show(e.shiftKey?cur-1:cur+1)}
+    else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);
+  });
+  let sx=null,sy=null;const stage=$('stage');
+  stage.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  stage.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+    if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&!toc.classList.contains('open'))show(dx<0?cur+1:cur-1);sx=null},{passive:true});
+
+  function res(el,cls,text){el.className='result'+(cls?' '+cls:'');el.textContent=text;}
+  function seg(el,fn){const bs=[...el.querySelectorAll('button')];
+    bs.forEach(b=>b.addEventListener('click',()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b)}));}
+  function btnList(box,items,label,sub,fn){
+    items.forEach((x,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed','false');
+      b.innerHTML='<b></b><span></span>';b.querySelector('b').textContent=label(x,i);b.querySelector('span').textContent=sub(x,i);
+      b.onclick=()=>{[...box.children].forEach(c=>c.setAttribute('aria-pressed',c===b));fn(x,i)};box.appendChild(b);});
+    box.children[0].click();
+  }
+  function rows(box,pairs){box.innerHTML='<table class="mails"><tbody></tbody></table>';const tb=box.querySelector('tbody');
+    pairs.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML='<th></th><td></td>';tr.children[0].textContent=r[0];tr.children[1].textContent=r[1];tb.appendChild(tr);});}
+
+  /* ---- 3: productivity metrics ---- */
+  const LP=[
+    {t:'時間当たり労働生産性',r:[['考え方','付加価値 ÷ 総労働時間'],['読み取れること','1時間の労働で、どれだけの付加価値を生んだか。国際比較では、購買力平価（PPP）で、物価水準の違いを調整する。']]},
+    {t:'就業者1人当たり',r:[['考え方','付加価値 ÷ 就業者数'],['読み取れること','働く人1人当たりの、付加価値。']]},
+    {t:'実質上昇率',r:[['考え方','物価変動を除いた、生産性の伸び'],['読み取れること','生産性が、実際に改善しているか、悪化しているか。']]}
+  ];
+  const lpb=$('lpBody');
+  btnList($('lp'),LP,(x,i)=>'指標 '+(i+1),x=>x.t,x=>{rows(lpb,x.r);});
+
+  /* ---- 4: ranking bars ---- */
+  const RK_ALL=[[1, "アイルランド", 164.3], [2, "ルクセンブルク", 134.6], [3, "ノルウェー", 133.9], [4, "米国", 116.5], [5, "デンマーク", 106.5], [6, "ベルギー", 105.2], [7, "スイス", 104.4], [8, "オランダ", 100.6], [9, "オーストラリア", 99.6], [10, "ドイツ", 98.9], [11, "アイスランド", 98.0], [12, "スウェーデン", 95.3], [13, "フランス", 90.9], [14, "フィンランド", 87.1], [15, "オーストリア", 86.9], [16, "英国", 83.5], [17, "イタリア", 79.2], [18, "スペイン", 77.0], [19, "カナダ", 75.4], [20, "スロベニア", 67.7], [21, "トルコ", 67.5], [22, "スロバキア", 64.7], [23, "イスラエル", 63.6], [24, "チェコ", 63.2], [25, "リトアニア", 63.1], [26, "エストニア", 61.3], [27, "ポルトガル", 60.7], [28, "日本", 60.1], [29, "ニュージーランド", 59.6], [30, "ポーランド", 59.5], [31, "韓国", 57.5], [32, "ハンガリー", 57.2], [33, "ラトビア", 55.7], [34, "ギリシャ", 47.1], [35, "メキシコ", 40.0], [36, "チリ", 38.5], [37, "コスタリカ", 32.9], [38, "コロンビア", 22.3]];
+  const MAINC=['米国','ドイツ','フランス','英国','イタリア','カナダ','日本','韓国'];
+  function drawRk(k){
+    const box=$('rkBars');box.innerHTML='';
+    const list=(k?RK_ALL:RK_ALL.filter(x=>MAINC.includes(x[1]))).map(x=>({r:x[0],c:x[1],v:x[2]}));
+    const MAXV=170,AVG=79.4;let ins=false;const arr=[];
+    list.forEach(x=>{if(!ins&&x.v<AVG){arr.push({avg:true,c:'OECD平均',v:AVG});ins=true}arr.push(x)});
+    if(!ins)arr.push({avg:true,c:'OECD平均',v:AVG});
+    const wrap=document.createElement('div');wrap.className='rkwrap'+(k?' tall':'');
+    arr.forEach(x=>{const row=document.createElement('div');row.className='rkrow'+(x.c==='日本'?' jp':'')+(x.avg?' avg':'');
+      row.innerHTML='<span class="rn"></span><span class="rc"></span><div class="rt"><i></i></div><span class="rv"></span>';
+      row.querySelector('.rn').textContent=x.avg?'':x.r+'位';row.querySelector('.rc').textContent=x.c;row.querySelector('i').style.width=(x.v/MAXV*100)+'%';row.querySelector('.rv').textContent=x.v.toFixed(1);
+      wrap.appendChild(row)});
+    box.appendChild(wrap);
+  }
+  seg($('segRk'),b=>drawRk(+b.dataset.k));drawRk(0);
+
+  /* ---- 5: readings ---- */
+  const RD=[
+    {t:'平均を大きく下回る',r:[['数字','日本60.1ドルは、OECD平均79.4ドルの約75.7％。米国との差は56.4ドル（米国は日本の約1.94倍）、ドイツとの差は38.8ドル（約1.65倍）。'],['読み取り','労働時間の短縮だけでは埋めにくい、構造的な差を示す。']]},
+    {t:'伸び率も見る',r:[['数字','日本の2024年の実質上昇率は−0.6％（OECD38か国中33位）。2023年の＋0.1％から悪化した。'],['読み取り','順位は「水準」、伸び率は「改善の勢い」。両方を追う必要がある。']]},
+    {t:'サービス産業',r:[['数字','産業別の国際比較（2020年データ）では、日本のサービス産業は日米欧21か国中15位、対米比49.6％。卸売・小売37.9％、不動産31.3％、宿泊・飲食30.2％、情報通信22.0％。'],['読み取り','サービス産業の広い領域に、改善余地がある。'],['注意','2020年の産業別データと、2024年の国別ランキングは、年次・対象・計測方法が違う。同じ尺度として、直接比べない。']]}
+  ];
+  const rdb=$('rdBody');
+  btnList($('rd'),RD,(x,i)=>'読み取り '+(i+1),x=>x.t,x=>{rows(rdb,x.r);});
+
+  /* ---- 6: structural factors ---- */
+  const CS=[
+    {t:'資本深化の鈍化',r:[['内容','2000年以降、労働者1人当たりの資本装備の増加が、顕著に鈍化。全要素生産性の伸びも、低い。'],['含意','人手不足が進むなか、設備・ソフトウェア・データ基盤・自動化への投資が、労働力を補う役割を持つ。']]},
+    {t:'デジタル化が置き換えで止まる',r:[['内容','アナログ機能の置き換えにとどまりやすく、業務効率や競争力を変える段階への移行が弱い。'],['背景','時間・スキル・資金の制約に加え、組織能力への補完投資が不足している。']]},
+    {t:'生成AIの活用・投資・人材',r:[['内容','企業の生成AI利用は、日本55％に対し、ドイツ・米国は90％超（企業調査）。特に中小企業で低い。'],['含意','ツールの利用権限を配るだけでなく、課題を定義し、出力を検証し、業務に組み込める人材が必要。']]},
+    {t:'新陳代謝の弱さ',r:[['内容','企業の参入・成長・退出を通じた事業の新陳代謝が、国際的に弱い。規制・競争環境や、事業再編の難しさが、資源配分を妨げている。'],['含意','生産性向上は、既存企業の効率化だけでなく、高生産性企業の成長、低生産性事業の再編、新事業の創出も含む。']]},
+    {t:'補完投資の不足',r:[['内容','AIの効果を出すには、ICTインフラに加え、経営能力、人的資本、リーダーシップ、問題解決能力への投資が必要。'],['含意','AIは、単独で成果を生む魔法の道具ではない。組織・人材・プロセスとの補完関係で、価値を生む。']]}
+  ];
+  const csb=$('csBody');
+  btnList($('cs'),CS,(x,i)=>'要因 '+(i+1),x=>x.t,x=>{rows(csb,x.r);});
+
+  /* ---- 8: introduce vs redesign ---- */
+  function showCmp(k){
+    $('cmpT1').textContent=k?'AIを前提に再設計する':'AIを導入する';
+    $('cmpA').textContent=k?'・不要な業務、重複入力、転記、承認を見直す\n・AIが担う作業と、人が担う作業を、分ける\n・データ・権限・評価の方法まで、設計する\n・人材を育て、現場で検証できる体制を作る':'・ツールを買って、利用権限を配る\n・操作方法の研修を行う\n・これまでの業務の流れは、そのまま\n・使うかどうかは、個人に任せる';
+    $('cmpB').textContent=k?'・業務の流れ自体が、簡素になる\n・人は、判断・対話・新しい価値づくりに、集中できる\n・成果を、業務と事業の指標で、測れる':'・一部の人だけが使う\n・作業は少し速くなるが、仕事の進め方は変わらない\n・成果が、見えにくい';
+    res($('cmpRes'),k?'good':'bad',k?'仕組みごと変えることで、AIの能力が、会社の価値に変わります。人材育成、業務再設計、データ・システムの整備、経営の意思決定、成果測定を、組み合わせることが必要です。':'導入しただけでは、生産性は自動的には上がりません。使い方・業務設計・人材育成が、伴わないと、成果につながりにくくなります。');
+  }
+  seg($('segCmp'),b=>showCmp(+b.dataset.c));showCmp(0);
+
+  /* ---- 9: four stages ---- */
+  const S4=[
+    {t:'デジタル化',s:'段階 1',r:[['取り組み','紙・Excel・メール・手作業の、データ化。'],['到達イメージ','情報を、蓄積・共有できる。']]},
+    {t:'業務再設計',s:'段階 2',r:[['取り組み','不要業務、重複入力、承認、転記を、見直す。'],['到達イメージ','業務プロセスが、簡素化される。']]},
+    {t:'AIによる拡張・自律化',s:'段階 3',r:[['取り組み','検索、要約、作成、照合、判断支援、連携を、AIに担わせる。'],['到達イメージ','人が、より付加価値の高い業務に、集中できる。']]},
+    {t:'事業・価値の再発明',s:'段階 4',r:[['取り組み','顧客体験、提供価値、収益モデルを、再設計する。'],['到達イメージ','新しいサービス・収益源が、生まれる。']]}
+  ];
+  const s4b=$('st4Body');
+  btnList($('st4'),S4,x=>x.s,x=>x.t,x=>{rows(s4b,x.r);});
+
+  /* ---- 10: time saved ---- */
+  function showTm(k){
+    $('tmBody').textContent=k?'AIで、月に20時間の業務が減る（架空の例）\n　↓\n減った時間を、次のことに再配分する\n　・顧客の理解（ヒアリング、データ分析）\n　・提案の質を高める\n　・品質の改善\n　・新しいサービスの開発':'AIで、月に20時間の業務が減る（架空の例）\n　↓\n何も決めずに、他の業務で、時間が埋まっていく\n　↓\n付加価値も、収益も、変わらない';
+    res($('tmRes'),k?'good':'bad',k?'削減した時間を、価値を生む活動に再配分する設計があって、はじめて、付加価値や収益の増加につながります。':'時間削減が、余剰時間になるだけで、付加価値や収益の増加につながらない可能性があります。「時間をどう使うか」まで、設計に含めます。');
+  }
+  seg($('segTm'),b=>showTm(+b.dataset.t));showTm(0);
+
+  /* ---- 11: KPI ---- */
+  const KP=[
+    {t:'労働生産性',r:[['代表KPI','付加価値額 ÷ 総労働時間'],['測り方のポイント','企業・部門・業務の単位で、定義をそろえる。']]},
+    {t:'業務効率・品質',r:[['代表KPI','1件当たり処理時間、リードタイム／不備率、手戻り率、一次解決率'],['測り方のポイント','導入前後を、同じ条件で比べる。速さと品質を、同時に見る。']]},
+    {t:'AI活用',r:[['代表KPI','AI利用率、AI処理比率、人手介入率'],['測り方のポイント','利用回数ではなく、業務への組み込みを見る。']]},
+    {t:'顧客価値・収益性',r:[['代表KPI','顧客単価、継続率、顧客満足度／粗利益率、営業利益率、付加価値額'],['測り方のポイント','削減時間を、顧客価値に再投資できたか。コスト削減と、売上・価値創出を、分けて評価する。']]},
+    {t:'組織能力',r:[['代表KPI','業務改善提案数、AI活用人材数、定着率'],['測り方のポイント','一部の推進者だけに、依存しない状態を、測る。']]}
+  ];
+  const kpb=$('kpiBody');
+  btnList($('kpi'),KP,(x,i)=>'領域 '+(i+1),x=>x.t,x=>{rows(kpb,x.r);});
+
+  /* ---- 12: roadmap ---- */
+  const RM=[
+    {t:'問題発見',s:'フェーズ 0',r:[['実施内容','経営・現場へのヒアリング、業務の棚卸し、データ・システムの確認。'],['主な成果物・判断','課題の仮説、対象業務、現状のKPI。']]},
+    {t:'小さく試す',s:'フェーズ 1',r:[['実施内容','生成AIの活用や、業務アプリの試作（MVP）を、実際の業務で試す。'],['主な成果物・判断','利用の実績、効果とリスクの検証。']]},
+    {t:'再設計',s:'フェーズ 2',r:[['実施内容','業務フロー、役割、データ、権限、AIの利用範囲を、再設計する。'],['主な成果物・判断','To-Beの業務（あるべき姿）、システムとAIの構成。']]},
+    {t:'実装・展開',s:'フェーズ 3',r:[['実施内容','アプリ・システム・AIなどを実装し、教育する。'],['主な成果物・判断','本番の運用、マニュアル、教育。']]},
+    {t:'定着・拡張',s:'フェーズ 4',r:[['実施内容','KPIの測定と改善、他の部署への展開、新サービスの検討。'],['主な成果物・判断','効果の報告、次の改善テーマ。']]}
+  ];
+  const rmb=$('rmBody');
+  btnList($('rm'),RM,x=>x.s,x=>x.t,x=>{rows(rmb,x.r);});
+
+  /* ---- 13: risks ---- */
+  const RS=[
+    {t:'指標の読み方',r:[['注意','国際比較の生産性指標は、個人の能力のランキングではない。産業構造、価格、資本、労働時間などの影響を含む。']]},
+    {t:'統計をつなげない',r:[['注意','国別ランキングと産業別比較は、対象年・対象国・算出方法が異なる。異なる表の数値を、直接つなげない。']]},
+    {t:'利用率の違い',r:[['注意','生成AIの利用率は、調査の対象や定義に左右される。個人の利用率と企業の利用率を、混同しない。']]},
+    {t:'時間削減と生産性',r:[['注意','AI導入による時間削減を、そのまま労働生産性の向上とみなさない。付加価値・品質・顧客成果も、測る。']]},
+    {t:'AIのリスク',r:[['注意','AIの誤回答、情報漏えい、著作権、バイアス、説明責任、権限管理を、設計の段階から扱う。']]},
+    {t:'ローコード開発',r:[['注意','ノーコード・ローコードでの開発も、データ設計・権限・保守・連携・運用の責任を、明確にする。']]}
+  ];
+  const rkb=$('rkBody');
+  btnList($('rk'),RS,(x,i)=>'注意 '+(i+1),x=>x.t,x=>{rows(rkb,x.r);});
+
+  /* ---- 14: self questions ---- */
+  const QS=[
+    ['AI（ChatGPTなど）を導入した','それによって、仕事の進め方は、変わったか。'],
+    ['社員にAI研修を行った','研修のあとで、業務プロセスや成果は、変わったか。'],
+    ['Excelや紙の業務を、システムにした','そもそも、その業務や入力は、必要か。'],
+    ['AIツールを導入した','AIが働くことを前提に、業務を設計しているか。'],
+    ['業務時間を削減した','削減した時間を、新しい価値づくりに、使えているか。']
+  ];
+  let qd=0;
+  const upd=()=>res($('qsRes'),qd===QS.length?'good':'',qd===QS.length?'すべての問いを、考えました。「導入した」から、「仕組みが変わった」へ。次の一歩を、1つ決めましょう。':qd+' / '+QS.length+' 問を、考えました。');
+  QS.forEach(x=>{const li=document.createElement('li');li.innerHTML='<span>□</span><div><b></b></div>';li.querySelector('b').textContent='もし、「'+x[0]+'」ならば';li.querySelector('div').appendChild(document.createTextNode('　'+x[1]));
+    li.style.cursor='pointer';li.tabIndex=0;li.setAttribute('role','checkbox');li.setAttribute('aria-checked','false');
+    const t=()=>{const on=li.getAttribute('aria-checked')!=='true';li.setAttribute('aria-checked',on);li.querySelector('span').textContent=on?'☑':'□';qd+=on?1:-1;upd()};
+    li.onclick=t;li.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();t()}};$('qs').appendChild(li)});
+  upd();
+
+  const h=parseInt(location.hash.slice(1),10);slides[0].classList.add('active');show(isNaN(h)?0:h-1);
+})();
+</script>
+</body>
+</html>
