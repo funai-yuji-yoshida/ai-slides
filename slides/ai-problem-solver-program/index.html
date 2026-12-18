@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI時代の問題解決人材育成プログラム</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F6F9; --surface:#FFFFFF; --ink:#1C2430; --sub:#5B6676; --line:#D9DEE7;
+  --indigo:#2B3A8C; --indigo-soft:#E3E7F6; --on-indigo:#FFFFFF; --mark:#F2C230; --mark-soft:#FDF3CF;
+  --code-bg:#1E2540; --code-ink:#E6E9F2;
+  --ok:#1F7A5A; --ok-soft:#DDF1E8; --ng:#B3412F; --ng-soft:#F7E1DC;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12151F; --surface:#1A1F2E; --ink:#E8EBF2; --sub:#9AA3B5; --line:#2C3346;
+    --indigo:#8C9BEA; --indigo-soft:#262E4C; --on-indigo:#12151F; --mark-soft:#3A3320;
+    --code-bg:#0B0E18; --code-ink:#DCE1EE;
+    --ok:#5BC79E; --ok-soft:#1B3A30; --ng:#E98572; --ng-soft:#432520;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12151F; --surface:#1A1F2E; --ink:#E8EBF2; --sub:#9AA3B5; --line:#2C3346;
+  --indigo:#8C9BEA; --indigo-soft:#262E4C; --on-indigo:#12151F; --mark-soft:#3A3320;
+  --code-bg:#0B0E18; --code-ink:#DCE1EE;
+  --ok:#5BC79E; --ok-soft:#1B3A30; --ng:#E98572; --ng-soft:#432520;
+}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);overflow:hidden;
+  font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
+  font-size:clamp(15px,1.45vw,19px);line-height:1.75;-webkit-font-smoothing:antialiased}
+code,pre{font-family:"JetBrains Mono","Zen Kaku Gothic New",Consolas,monospace}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--indigo)}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+
+.deck{position:relative;height:100%;display:flex;flex-direction:column}
+.stage{position:relative;flex:1;min-height:0}
+.slide{position:absolute;inset:0;overflow-y:auto;display:none;padding:clamp(24px,4vw,56px) clamp(20px,5vw,72px)}
+.slide.active{display:flex;flex-direction:column;animation:fade .35s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.slide.active{animation:none}*{transition:none!important}}
+.inner{width:100%;max-width:1120px;margin:auto}
+
+/* controls */
+.bar{display:flex;align-items:center;gap:12px;padding:10px clamp(14px,3vw,32px);border-top:1px solid var(--line);background:var(--surface)}
+.bar .navbtn{border:1px solid var(--line);background:transparent;border-radius:6px;padding:6px 14px;font-size:15px;white-space:nowrap}
+.bar .navbtn:hover:not(:disabled){border-color:var(--indigo)}
+.bar .navbtn:disabled{opacity:.35;cursor:default}
+.hide-sm{display:inline}
+@media (max-width:620px){.hide-sm{display:none}}
+.progress{flex:1;height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.progress span{display:block;height:100%;width:0;background:var(--indigo);transition:width .3s}
+.count{font-size:14px;color:var(--sub);min-width:4.5em;text-align:right;font-variant-numeric:tabular-nums}
+.toc{position:absolute;inset:0;background:var(--bg);z-index:5;display:none;overflow-y:auto;padding:40px clamp(20px,5vw,72px)}
+.toc.open{display:block}
+.toc ol{max-width:720px;margin:0 auto;padding:0;list-style:none}
+.toc li button{width:100%;text-align:left;border:none;border-bottom:1px solid var(--line);background:none;padding:12px 4px;display:flex;gap:16px}
+.toc li button span{color:var(--sub);min-width:2em;font-variant-numeric:tabular-nums}
+.toc h2{max-width:720px;margin:0 auto 16px}
+
+/* type */
+h1{font-size:clamp(34px,6vw,72px);font-weight:900;line-height:1.2;margin:0 0 20px}
+h2{font-size:clamp(26px,3.6vw,44px);font-weight:900;line-height:1.3;margin:0 0 6px}
+h3{font-size:clamp(18px,1.9vw,23px);font-weight:900;margin:0 0 6px;line-height:1.45}
+p{margin:0 0 12px}
+.def{font-size:clamp(17px,1.9vw,23px);color:var(--sub);margin:0 0 24px}
+.tag{display:inline-block;font-size:14px;font-weight:700;color:var(--indigo);background:var(--indigo-soft);border-radius:4px;padding:1px 10px;margin-bottom:10px}
+.note{font-size:14px;color:var(--sub)}
+mark{background:linear-gradient(transparent 62%,var(--mark) 62%);color:inherit;padding:0 2px}
+.msg{margin-top:22px;padding:16px 0;border-top:2px solid var(--ink);font-size:clamp(18px,2.2vw,28px);font-weight:900;line-height:1.5}
+
+/* cover */
+.cover .inner{max-width:900px}
+.cover .rule{width:72px;height:6px;background:var(--indigo);margin:28px 0 22px}
+.cover .sub{font-size:clamp(18px,2.4vw,28px);font-weight:700;margin:0 0 10px}
+.cover .org{color:var(--sub);font-size:15px;margin-top:36px}
+
+/* common blocks */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--indigo);border-radius:8px;padding:16px 18px}
+.card p{margin:0;color:var(--sub);font-size:.95em}
+.card .n{font-size:14px;font-weight:700;color:var(--indigo)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:14px;background:var(--surface)}
+.seg button{border:none;border-right:1px solid var(--line);background:transparent;padding:7px 16px;font-size:15px}
+.seg button:last-child{border-right:none}
+.seg button[aria-pressed="true"]{background:var(--indigo);color:var(--on-indigo)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:820px){.cols{grid-template-columns:1fr}}
+.pre{background:var(--code-bg);color:var(--code-ink);border-radius:8px;padding:14px 16px;font-size:.9em;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.ok{color:var(--ok);font-weight:700}.ng{color:var(--ng);font-weight:700}
+.verdict{display:inline-block;font-size:13px;font-weight:700;border-radius:4px;padding:0 8px;margin-right:6px}
+.verdict.ok{background:var(--ok-soft)}.verdict.ng{background:var(--ng-soft)}
+
+/* timeline */
+.tl{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tl button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 12px;font-size:14px;line-height:1.35;text-align:left}
+.tl button b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.tl button span{color:var(--sub);font-size:12.5px}
+.tl button[aria-pressed="true"]{background:var(--indigo);border-color:var(--indigo);color:var(--on-indigo)}
+.tl button[aria-pressed="true"] span{color:inherit;opacity:.85}
+.era{display:inline-block;font-size:13px;font-weight:700;border-radius:4px;padding:0 8px;background:var(--mark-soft);margin-bottom:6px}
+.detail h3{font-size:clamp(20px,2.3vw,28px)}
+
+/* rule vs learn */
+.mails{width:100%;border-collapse:collapse;font-size:.95em}
+.mails th,.mails td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.mails th{font-size:13px;color:var(--sub);font-weight:700}
+
+/* next token */
+.gen{font-size:clamp(22px,3vw,36px);font-weight:700;margin:6px 0 14px;min-height:1.6em;overflow-wrap:anywhere}
+.gen .new{background:var(--mark-soft);border-radius:4px;padding:0 4px}
+.cands{display:grid;gap:8px;margin-bottom:12px}
+.cand{display:grid;grid-template-columns:5.5em 1fr 3.2em;gap:10px;align-items:center;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 12px;text-align:left}
+.cand:hover:not(:disabled){border-color:var(--indigo)}
+.cand:disabled{cursor:default;opacity:.55}
+.cand .w{font-weight:700}
+.cand .tr{height:14px;background:var(--indigo-soft);border-radius:3px;overflow:hidden}
+.cand .tr i{display:block;height:100%;background:var(--indigo)}
+.cand .p{text-align:right;font-variant-numeric:tabular-nums;font-size:.9em}
+.row-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--indigo);background:var(--indigo);color:var(--on-indigo);border-radius:8px;padding:7px 16px;font-weight:700;font-size:15px}
+.btn.ghost{background:transparent;color:var(--indigo)}
+.result{margin-top:12px;padding:10px 14px;border-radius:8px;border-left:5px solid var(--line);background:var(--bg);min-height:3.2em}
+.result.good{background:var(--ok-soft);border-color:var(--ok)}
+.result.bad{background:var(--ng-soft);border-color:var(--ng)}
+
+/* tokens */
+.flow{display:grid;gap:10px}
+.flowrow{display:grid;grid-template-columns:7em 1fr;gap:12px;align-items:center}
+.flowrow>b{font-size:14px;color:var(--sub)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--ink);border-radius:6px;padding:3px 10px;background:var(--surface);font-weight:700}
+.chip.id{font-family:"JetBrains Mono",monospace;font-weight:400;border-color:var(--line);color:var(--sub);background:var(--bg);font-size:.9em}
+@media (max-width:620px){.flowrow{grid-template-columns:1fr;gap:4px}}
+
+/* attention */
+.sent{display:flex;flex-wrap:wrap;gap:4px 2px;font-size:clamp(20px,2.6vw,32px);font-weight:700;margin:10px 0 16px;line-height:2.2}
+.w-btn{border:none;background:transparent;border-radius:6px;padding:0 6px;font-weight:700;font-size:inherit;position:relative}
+.w-btn.pick{outline:2px solid var(--indigo);background:var(--indigo-soft)}
+.w-btn .wt{position:absolute;left:50%;top:-1.15em;transform:translateX(-50%);font-size:13px;font-weight:700;color:var(--on-indigo);background:var(--indigo);border-radius:3px;padding:0 6px;line-height:1.5;white-space:nowrap}
+
+/* stages */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.steps button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:10px 14px;text-align:left;border-top:4px solid var(--line)}
+.steps button b{display:block;font-size:13px;color:var(--sub)}
+.steps button[aria-pressed="true"]{border-color:var(--indigo);border-top-color:var(--indigo);background:var(--indigo-soft)}
+@media (max-width:620px){.steps{grid-template-columns:1fr}}
+
+/* hallucination */
+.bubble{border-radius:10px;padding:14px 16px;margin-bottom:10px;background:var(--bg);border:1px solid var(--line)}
+.bubble.q{background:var(--indigo-soft);border-color:transparent}
+.bubble.ai{border-left:5px solid var(--indigo)}
+.bubble.ai.bad{border-left-color:var(--ng);background:var(--ng-soft)}
+.bubble.ai.good{border-left-color:var(--ok);background:var(--ok-soft)}
+.bubble small{display:block;color:var(--sub);font-size:13px;margin-bottom:2px}
+
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.checks li{display:grid;grid-template-columns:2.2em 1fr;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+.checks li>span{font-weight:900;font-size:1.3em;color:var(--indigo);line-height:1.3}
+.checks b{display:block}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.links a{display:inline-block;background:var(--mark-soft);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;border-radius:6px;padding:4px 12px}
+.links a:hover{text-decoration:underline}
+
+
+/* simpson */
+.el{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 16px;font-weight:700}
+.el[aria-pressed="true"]{background:var(--indigo);color:var(--on-indigo);border-color:var(--indigo)}
+.el:disabled{cursor:default}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.brow{display:grid;grid-template-columns:8em 1fr;gap:6px 12px;align-items:center;margin:10px 0}
+.brow .tr{height:22px;background:var(--indigo-soft);border-radius:4px;overflow:hidden}
+.brow .tr i{display:block;height:100%;background:var(--sub);border-radius:4px}
+.brow .tr i.win{background:var(--indigo)}
+.brow .bv{grid-column:2;font-variant-numeric:tabular-nums;font-size:.95em}
+@media (max-width:620px){.brow{grid-template-columns:1fr}.brow .bv{grid-column:1}}
+input[type=range]{accent-color:var(--indigo)}
+.mails th{width:6em;white-space:nowrap}
+.steps5{grid-template-columns:repeat(5,1fr)}
+@media (max-width:820px){.steps5{grid-template-columns:1fr}}
+.checks li[role=checkbox][aria-checked=true]{border-color:var(--ok);background:var(--ok-soft)}
+.checks li[role=checkbox]:hover{border-color:var(--indigo)}
+.chart{width:100%;height:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;display:block}
+.chart text{fill:var(--sub);font-size:12px;font-family:inherit}
+.chart .ax{stroke:var(--sub);stroke-width:1}
+.chart .gr{stroke:var(--line);stroke-width:1}
+.chart .pt{fill:var(--indigo);stroke:var(--surface);stroke-width:1.5}
+.chart .pt.out{fill:var(--ng)}
+.chart .pt.hol{fill:transparent;stroke:var(--indigo);stroke-width:2}
+.chart .ln{stroke:var(--mark);stroke-width:3.5;stroke-linecap:round}
+.chart .ln.dash{stroke:var(--sub);stroke-width:2;stroke-dasharray:6 5}
+.chart .cv{fill:none;stroke:var(--mark);stroke-width:3.5;stroke-linejoin:round}
+.chart.fig{background:var(--surface)}
+.chart .fgsq{fill:var(--sub);fill-opacity:.22;stroke:var(--sub);stroke-width:1.5}
+.chart .fgln{stroke:var(--ink);stroke-width:5;stroke-linecap:round}
+.chart .fgrs{stroke:var(--ink);stroke-width:4}
+.chart .fgpt{fill:var(--ink)}
+.chart .fgax{stroke:var(--ink);stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.chart .fgtx{fill:var(--sub);font-size:24px;font-weight:700}
+.chart .fgttl{fill:var(--ink);font-size:28px;font-weight:900}
+.chart .fgpill{fill:var(--surface);stroke:var(--ink);stroke-width:4}
+.chart .sq{fill:var(--ng);fill-opacity:.2;stroke:var(--ng);stroke-width:1}
+.chart .rs{stroke:var(--ng);stroke-width:2;opacity:.75}
+.mails th{width:6em}
+.steps-list{margin:0 0 12px;padding-left:1.2em}
+.steps-list li{margin-bottom:4px}
+.bigword{font-size:clamp(28px,5vw,56px);font-weight:900;min-height:1.6em;line-height:1.5;margin:6px 0;overflow-wrap:anywhere}
+.ta{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-top:6px}
+.poscells{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+@media (max-width:620px){.poscells{grid-template-columns:repeat(3,1fr)}}
+.pc{border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:.9em}
+.pc b{display:block;font-size:12px;color:var(--sub)}
+.pc.ok{background:var(--ok-soft);border-color:var(--ok)}.pc.ng{background:var(--ng-soft);border-color:var(--ng)}
+.chart .cv.b{stroke:var(--sub);stroke-dasharray:8 6}
+.chart .lb{fill:var(--indigo);font-weight:700;font-size:13px}
+.btn:disabled{opacity:.4;cursor:default}
+.tblwrap{overflow-x:auto}
+.dbt{border-collapse:collapse;width:100%;font-size:.92em;background:var(--surface)}
+.dbt th,.dbt td{border:1px solid var(--line);padding:6px 10px;text-align:left;white-space:nowrap}
+.dbt thead th{background:var(--indigo-soft);font-size:13px}
+.dbt tr.types th{background:var(--mark-soft);font-weight:400;font-size:12px;color:var(--sub)}
+.dbt.whole{outline:3px solid var(--mark);outline-offset:2px}
+.dbt .hl{background:var(--mark-soft);box-shadow:inset 0 0 0 2px var(--mark)}
+.dbt tr.hlrow td{background:var(--mark-soft)}
+.dbt .bad{background:var(--ng-soft);color:var(--ng);font-weight:700}
+.btn.ghost{background:transparent}
+.ba{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ba li{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 16px;font-weight:700}
+.cards6{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:820px){.cards6{grid-template-columns:1fr}}
+.card3{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 18px}
+.card3 .n{font-family:"JetBrains Mono",monospace;font-weight:600;color:var(--indigo);margin:0 0 2px}
+.card3 p{margin:0}
+.okp{border-top:5px solid var(--ok)}.ngp{border-top:5px solid var(--ng)}
+.panel ul{margin:0;padding-left:1.3em}
+.flow6{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:820px){.flow6{grid-template-columns:1fr}}
+.fstep{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 16px;font-weight:700}
+.fstep b{flex:none;width:2em;height:2em;border-radius:50%;background:var(--line);color:var(--ink);display:grid;place-items:center;font-size:.85em}
+.fstep.ai{border-color:var(--indigo);background:var(--indigo-soft)}
+.fstep.ai b{background:var(--indigo);color:var(--on-indigo)}
+.abmap{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
+@media (max-width:820px){.abmap{grid-template-columns:repeat(2,1fr)}}
+.abbtn{text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;line-height:1.4}
+.abbtn b{display:block;font-family:"JetBrains Mono",monospace;color:var(--indigo);font-size:.9em}
+.abbtn span{font-size:.92em;font-weight:700}
+.abbtn[aria-pressed="true"]{background:var(--indigo);color:var(--on-indigo);border-color:var(--indigo)}
+.abbtn[aria-pressed="true"] b{color:var(--mark)}
+.abn{margin:0 0 10px;color:var(--sub)}
+.chipl{list-style:none;margin:6px 0 0!important;padding:0!important;display:flex;flex-wrap:wrap;gap:8px}
+.chipl li{background:var(--indigo-soft);border-radius:999px;padding:4px 14px;font-weight:700}
+.goal{margin-top:14px;background:var(--mark-soft);border:1px solid var(--mark);border-radius:10px;padding:14px 18px}
+.goal span{display:inline-block;background:var(--mark);color:#1C2430;font-weight:900;font-size:13px;border-radius:4px;padding:0 10px;margin-bottom:6px}
+.goal p{margin:0;font-weight:700;font-size:1.1em}
+.venn{width:100%;max-width:420px;height:auto;justify-self:center}
+.venn .v{fill-opacity:.22;stroke-width:2;cursor:pointer;transition:fill-opacity .3s}
+.venn .v1{fill:#2B3A8C;stroke:#2B3A8C}.venn .v2{fill:#F2C230;stroke:#C9A227}.venn .v3{fill:#1F7A5A;stroke:#1F7A5A}
+.venn .v.on{fill-opacity:.5}
+.venn text{font-family:inherit;text-anchor:middle;fill:var(--ink);pointer-events:none}
+.venn .vt{font-weight:900;font-size:17px}.venn .vc{font-weight:900;font-size:15px}
+.task{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+.task p{margin:0}
+@media (max-width:620px){.task{grid-template-columns:1fr}}
+.pyr{display:flex;flex-direction:column;align-items:center;gap:6px}
+.pyrow{border:1px solid var(--indigo);background:var(--indigo-soft);border-radius:8px;padding:10px;font-weight:900}
+.pyrow[aria-pressed="true"]{background:var(--indigo);color:var(--on-indigo)}
+.big{font-size:clamp(20px,2.8vw,32px);font-weight:900;line-height:1.5;margin:6px 0 16px}
+.finl{margin:0 0 6px;padding-left:1.4em;font-weight:700;font-size:1.1em}
+body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
+h1,h2,h3,.sub,.def{text-wrap:balance}
+p,li,td{text-wrap:pretty}
+</style>
+</head>
+<body>
+<div class="deck">
+<div class="stage" id="stage">
+
+<section class="slide cover" data-title="AI時代の問題解決人材育成プログラム">
+ <div class="inner">
+  <h1>AI時代の問題解決人材育成</h1>
+  <p class="sub">人間理解 × 課題理解 × 技術理解</p>
+  <div class="rule"></div>
+  <p><b>AIを使う人から、AIで価値を生み出す人へ。</b><br>AIを使える人ではなく、AIで問題を解決できる人。そのために必要な10の能力と、それを統合して価値を生み出す考え方を整理します。</p>
+  <p class="org">船井総合研究所 AIソリューション開発室</p>
+ </div>
+</section>
+
+<section class="slide" data-title="AIによって仕事の前提が変わった">
+ <div class="inner">
+  <span class="tag">第1章　AI時代に何が変わるのか</span>
+  <h2>AIによって、仕事の前提が変わった</h2>
+  <p class="def">これまで専門家に依存していた仕事の一部を、誰もがAIを使って実現できる時代になりました。切り替えて、変化を確かめましょう。</p>
+  <div class="seg" id="segBA" role="group" aria-label="時代"><button type="button" data-b="0" aria-pressed="true">これまで</button><button type="button" data-b="1" aria-pressed="false">AI時代</button></div>
+  <div class="panel"><ul class="ba" id="baList"></ul></div>
+  <div class="result" id="baRes" aria-live="polite"></div>
+ </div>
+</section>
+
+<section class="slide" data-title="しかし、AIが進化しても解決できない問題がある">
+ <div class="inner">
+  <span class="tag">第1章　AI時代に何が変わるのか</span>
+  <h2>しかし、AIが進化しても、解決できない問題がある</h2>
+  <p class="def">AIは、答えを出すことが得意になっています。しかし、正しい問題を設定することは、依然として重要な人間の仕事です。</p>
+  <div class="cards6">
+   <div class="card3"><p class="n">01</p><p>そもそも何が問題なのか分からない</p></div>
+   <div class="card3"><p class="n">02</p><p>現場の本当の困りごとが分からない</p></div>
+   <div class="card3"><p class="n">03</p><p>人間の心理や行動が理解できない</p></div>
+   <div class="card3"><p class="n">04</p><p>業務全体の構造が見えていない</p></div>
+   <div class="card3"><p class="n">05</p><p>AIに何を任せるべきか判断できない</p></div>
+   <div class="card3"><p class="n">06</p><p>作ったものが、ビジネス成果につながらない</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" data-title="バイブコーディングの可能性と危険性">
+ <div class="inner">
+  <span class="tag">第1章　AI時代に何が変わるのか</span>
+  <h2>バイブコーディングの可能性と危険性</h2>
+  <p class="def">AIに指示して、プログラムを作らせる開発の進め方です。対比して確認しましょう。</p>
+  <div class="cols">
+   <div class="panel okp"><h3>可能性</h3><ul><li>プログラミング経験がなくても開発できる</li><li>アイデアをすぐにプロトタイプにできる</li><li>開発コストと時間を削減できる</li><li>業務改善の実験を、高速に繰り返せる</li></ul></div>
+   <div class="panel ngp"><h3>危険性</h3><ul><li>要件を理解しないまま開発する</li><li>内部構造を理解せず、技術的負債を生む</li><li>セキュリティやデータ保護を見落とす</li><li>テストや品質保証が不十分になる</li><li>運用・保守を考慮しない</li></ul></div>
+  </div>
+  <p class="msg"><mark>「作れること」</mark>と<mark>「正しく作れること」</mark>、<mark>「業務で使えること」</mark>は違う。</p>
+ </div>
+</section>
+
+<section class="slide" data-title="従来型のソフトウェア開発からの転換">
+ <div class="inner">
+  <span class="tag">第1章　AI時代に何が変わるのか</span>
+  <h2>従来型のソフトウェア開発からの転換</h2>
+  <p class="def">最初から正解を作るのではなく、現場で試しながら、正解に近づけます。切り替えて比べましょう。</p>
+  <div class="seg" id="segDev" role="group" aria-label="進め方"><button type="button" data-d="0" aria-pressed="true">従来</button><button type="button" data-d="1" aria-pressed="false">AI時代</button></div>
+  <div class="flow6" id="devFlow"></div>
+  <div class="result" id="devRes" aria-live="polite"></div>
+ </div>
+</section>
+
+<section class="slide" data-title="AI時代に必要な10の能力">
+ <div class="inner">
+  <span class="tag">第2章　AIで問題を解決するための10の能力</span>
+  <h2>AI時代に必要な10の能力</h2>
+  <p class="def">10の能力の地図です。選ぶと、学ぶ内容と到達目標が出ます。「詳しく見る」で、各ページに進みます。</p>
+  <div class="abmap" id="abMap" role="group" aria-label="10の能力"></div>
+  <div class="panel" id="abBody" aria-live="polite"></div>
+ </div>
+</section>
+
+<section class="slide" data-title="AIを理解する：AIリテラシー">
+ <div class="inner">
+  <span class="tag">第2章　10の能力　1 / 10</span>
+  <h2>AIを理解する：AIリテラシー</h2>
+  <p class="abn">能力 <b>01</b> / 10</p>
+  <div class="panel"><h3>学ぶ内容</h3><ul class="chipl"><li>AI・機械学習・生成AIの基本</li><li>LLMの仕組みと特徴</li><li>確率的な振る舞い</li><li>ハルシネーション</li><li>AIの得意・不得意</li><li>AIエージェントの仕組み</li><li>AIの評価方法</li></ul></div>
+  <div class="goal"><span>到達目標</span><p>AIを過信せず、適切な場面で適切な使い方を判断できる。</p></div>
+ </div>
+</section>
+
+<section class="slide" data-title="課題の本質を理解する：問題発見・課題設定力">
+ <div class="inner">
+  <span class="tag">第2章　10の能力　2 / 10</span>
+  <h2>課題の本質を理解する：問題発見・課題設定力</h2>
+  <p class="abn">能力 <b>02</b> / 10</p>
+  <div class="panel"><h3>学ぶ内容</h3><ul class="chipl"><li>表面的な要望と本質的な課題の違い</li><li>なぜなぜ分析</li><li>問題の分解</li><li>因果関係の整理</li><li>仮説思考</li><li>現場観察・ヒアリング</li></ul></div>
+  <div class="goal"><span>到達目標</span><p>言われたものを作るのではなく、本当に解決すべき問題を発見できる。</p></div>
+ </div>
+</section>
+
+<section class="slide" data-title="人間を理解する：人間理解・心理学">
+ <div class="inner">
+  <span class="tag">第2章　10の能力　3 / 10</span>
+  <h2>人間を理解する：人間理解・心理学</h2>
+  <p class="abn">能力 <b>03</b> / 10</p>
+  <div class="panel"><h3>学ぶ内容</h3><ul class="chipl"><li>人間の認知と情報処理</li><li>認知バイアス</li><li>意思決定の仕組み</li><li>感情と行動</li><li>モチベーション</li><li>顧客心理</li><li>組織心理・行動変容</li></ul></div>
+  <div class="goal"><span>到達目標</span><p>人間がどのように考え、判断し、行動するのかを理解し、人間に受け入れられる仕組みを設計できる。</p></div>
+ </div>
+</section>
+
+<section class="slide" data-title="問題を構造化する：論理的思考・構造化能力">
+ <div class="inner">
+  <span class="tag">第2章　10の能力　4 / 10</span>
+  <h2>問題を構造化する：論理的思考・構造化能力</h2>
+  <p class="abn">能力 <b>04</b> / 10</p>
+  <div class="panel"><h3>学ぶ内容</h3><ul class="chipl"><li>MECE</li><li>ロジックツリー</li><li>フレームワーク思考</li><li>抽象化と具体化</li><li>因果関係</li><li>業務プロセス分解</li><li>システム思考</li></ul></div>
+  <div class="goal"><span>到達目標</span><p>複雑な問題を整理し、AIに任せられる単位まで分解できる。</p></div>
+ </div>
+</section>
+
+<section class="slide" data-title="ビジネスを理解する：ビジネス・経営理解">
+ <div class="inner">
+  <span class="tag">第2章　10の能力　5 / 10</span>
+  <h2>ビジネスを理解する：ビジネス・経営理解</h2>
+  <p class="abn">能力 <b>05</b> / 10</p>
+  <div class="panel"><h3>学ぶ内容</h3><ul class="chipl"><li>ビジネスモデル</li><li>収益構造</li><li>バリューチェーン</li><li>顧客価値</li><li>業務プロセス</li><li>生産性・利益構造</li><li>ROI・投資対効果</li></ul></div>
+  <div class="goal"><span>到達目標</span><p>AIの活用を単なる効率化で終わらせず、売上・利益・顧客価値につなげられる。</p></div>
+ </div>
+</section>
+
+<section class="slide" data-title="データを理解する：データ理解・データリテラシー">
+ <div class="inner">
+  <span class="tag">第2章　10の能力　6 / 10</span>
+  <h2>データを理解する：データ理解・データリテラシー</h2>
+  <p class="abn">能力 <b>06</b> / 10</p>
+  <div class="panel"><h3>学ぶ内容</h3><ul class="chipl"><li>データの種類と特徴</li><li>データ構造</li><li>データモデリング</li><li>データ品質</li><li>マスターデータ</li><li>データ分析</li><li>ナレッジ化・RAG</li></ul></div>
+  <div class="goal"><span>到達目標</span><p>AIが活用できるデータを理解し、データから価値を生み出せる。</p></div>
+ </div>
+</section>
+
+<section class="slide" data-title="技術を理解する：エンジニアリング理解">
+ <div class="inner">
+  <span class="tag">第2章　10の能力　7 / 10</span>
+  <h2>技術を理解する：エンジニアリング理解</h2>
+  <p class="abn">能力 <b>07</b> / 10</p>
+  <div class="panel"><h3>学ぶ内容</h3><ul class="chipl"><li>プログラミングの基本</li><li>データベース</li><li>API</li><li>システムアーキテクチャ</li><li>認証・認可</li><li>セキュリティ</li><li>テスト・デバッグ</li><li>ログ・監視・運用</li></ul></div>
+  <div class="goal"><span>到達目標</span><p>AIが作ったシステムの構造や品質を理解し、安全に運用できる。</p></div>
+ </div>
+</section>
+
+<section class="slide" data-title="創造する：創造力・デザイン思考">
+ <div class="inner">
+  <span class="tag">第2章　10の能力　8 / 10</span>
+  <h2>創造する：創造力・デザイン思考</h2>
+  <p class="abn">能力 <b>08</b> / 10</p>
+  <div class="panel"><h3>学ぶ内容</h3><ul class="chipl"><li>デザイン思考</li><li>発想法</li><li>顧客体験設計</li><li>業務再設計</li><li>既存の常識を疑う</li><li>新しいビジネスモデル</li><li>AIによる可能性の拡張</li></ul></div>
+  <div class="goal"><span>到達目標</span><p>既存業務の効率化だけでなく、新しい価値や仕組みを創造できる。</p></div>
+ </div>
+</section>
+
+<section class="slide" data-title="実験する：実験・検証・改善能力">
+ <div class="inner">
+  <span class="tag">第2章　10の能力　9 / 10</span>
+  <h2>実験する：実験・検証・改善能力</h2>
+  <p class="abn">能力 <b>09</b> / 10</p>
+  <div class="panel"><h3>学ぶ内容</h3><ul class="chipl"><li>仮説設定</li><li>MVP開発</li><li>プロトタイピング</li><li>A/Bテスト</li><li>品質評価</li><li>KPI設計</li><li>LLMOps・トレーシング</li><li>継続的改善</li></ul></div>
+  <div class="goal"><span>到達目標</span><p>作って終わりではなく、実際の利用状況を評価し、成果が出るまで改善できる。</p></div>
+ </div>
+</section>
+
+<section class="slide" data-title="責任を持つ：倫理・責任・リスク判断">
+ <div class="inner">
+  <span class="tag">第2章　10の能力　10 / 10</span>
+  <h2>責任を持つ：倫理・責任・リスク判断</h2>
+  <p class="abn">能力 <b>10</b> / 10</p>
+  <div class="panel"><h3>学ぶ内容</h3><ul class="chipl"><li>個人情報保護</li><li>情報セキュリティ</li><li>著作権・知的財産</li><li>AIの公平性</li><li>説明責任</li><li>人間による最終判断</li><li>リスクマネジメント</li></ul></div>
+  <div class="goal"><span>到達目標</span><p>AIを安全かつ責任ある形で業務に活用できる。</p></div>
+ </div>
+</section>
+
+<section class="slide" data-title="3つの理解を統合する">
+ <div class="inner">
+  <span class="tag">第3章　能力を統合して価値を生み出す</span>
+  <h2>3つの理解を統合する</h2>
+  <p class="def">人間理解・課題理解・技術理解。3つが重なるところに、本質的なAI活用が生まれます。円を選んで確認しましょう。</p>
+  <div class="cols">
+   <svg id="venn" class="venn" viewBox="0 0 420 380" role="img" aria-label="人間理解・課題理解・技術理解の3つの円が重なる図">
+    <circle class="v v1" cx="150" cy="140" r="105" data-k="0"/><circle class="v v2" cx="270" cy="140" r="105" data-k="1"/><circle class="v v3" cx="210" cy="245" r="105" data-k="2"/>
+    <text x="108" y="115" class="vt">人間理解</text><text x="312" y="115" class="vt">課題理解</text><text x="210" y="300" class="vt">技術理解</text>
+    <text x="210" y="190" class="vc">本質的な</text><text x="210" y="212" class="vc">AI活用</text>
+   </svg>
+   <div class="panel" id="vnBody" aria-live="polite"></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" data-title="AI・システム・人間の役割を設計する">
+ <div class="inner">
+  <span class="tag">第3章　能力を統合して価値を生み出す</span>
+  <h2>AI・システム・人間の役割を設計する</h2>
+  <p class="def">業務を3つに分けて考えます。すべてをAIに任せるのではなく、最適な役割分担を設計することが重要です。</p>
+  <div class="tblwrap"><table class="dbt" id="roleTbl"></table></div>
+  <h3 style="margin-top:14px">やってみよう：次の仕事は、誰の担当？</h3>
+  <div class="tasks" id="tasks"></div>
+  <div class="result" id="taskRes" aria-live="polite"></div>
+ </div>
+</section>
+
+<section class="slide" data-title="FDE人材とは何か">
+ <div class="inner">
+  <span class="tag">第3章　能力を統合して価値を生み出す</span>
+  <h2>FDE人材とは何か</h2>
+  <p class="def">Forward Deployed Engineer（FDE）は、技術とビジネスの間に立ち、顧客や現場に入り込んで課題を発見し、解決策を実装する人材です。ステップを選んで、必要な能力を確認しましょう。</p>
+  <div class="steps" id="fde" role="group" aria-label="循環"></div>
+  <div class="panel" id="fdeBody" aria-live="polite"></div>
+  <p class="msg">FDEは、単にAIを使って開発する人ではない。<mark>現場の課題を技術で解決し、ビジネス成果に責任を持つ</mark>人材。</p>
+ </div>
+</section>
+
+<section class="slide" data-title="最終メッセージ">
+ <div class="inner">
+  <span class="tag">最終メッセージ</span>
+  <h2>AIを使うことが目的ではない</h2>
+  <p class="big">AIによって、<mark>人間と組織の可能性を広げる</mark>ことが目的である。</p>
+  <ol class="finl"><li>人間を理解する。</li><li>課題の本質を理解する。</li><li>ビジネスを理解する。</li><li>技術を理解する。</li><li>そして、AIを使って実践する。</li></ol>
+  <p class="msg">これからの時代に必要なのは、AIに仕事を任せる人ではなく、<mark>AIとともに仕事のあり方を再発明できる人</mark>。</p>
+ </div>
+</section>
+
+<section class="slide" data-title="教育プログラムへの展開：5つの領域">
+ <div class="inner">
+  <span class="tag">教育プログラムへの展開</span>
+  <h2>教育プログラムへの展開：5つの領域</h2>
+  <p class="def">下から順に、土台から価値創造へ。階層を選んで、主な講座を確認しましょう。</p>
+  <div class="cols">
+   <div class="pyr" id="pyr" role="group" aria-label="5つの領域"></div>
+   <div class="panel" id="pyrBody" aria-live="polite"></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" data-title="追加して強化したい3つの基礎能力">
+ <div class="inner">
+  <span class="tag">教育プログラムへの展開</span>
+  <h2>追加して強化したい3つの基礎能力</h2>
+  <div class="steps" id="basic" role="group" aria-label="基礎能力"></div>
+  <div class="panel" id="basicBody" aria-live="polite"></div>
+ </div>
+</section>
+
+<section class="slide" data-title="この教育プログラムのゴール">
+ <div class="inner">
+  <span class="tag">ゴール</span>
+  <h2>この教育プログラムのゴール</h2>
+  <p class="def">受講者が最終的にできるようになること。クリックして、できているものにチェックを入れましょう。</p>
+  <ul class="checks" id="goals"></ul>
+  <div class="result" id="goalRes" aria-live="polite" style="margin-top:12px"></div>
+  <p class="msg">AIを理解し、人間を理解し、ビジネスを理解し、技術を使いこなし、<mark>課題発見から実装・評価・改善まで</mark>を自ら推進できる人材。</p>
+ </div>
+</section>
+
+<div class="toc" id="toc"><h2>目次</h2><ol id="tocList"></ol></div>
+</div>
+
+<nav class="bar" aria-label="スライド操作">
+ <a class="navbtn" href="../../" style="text-decoration:none;color:inherit">一覧</a>
+ <button class="navbtn" id="tocBtn" aria-expanded="false">目次</button>
+ <button class="navbtn" id="prev" aria-label="前のスライド">←<span class="hide-sm"> 前へ</span></button>
+ <div class="progress"><span id="prog"></span></div>
+ <span class="count" id="count"></span>
+ <button class="navbtn" id="next" aria-label="次のスライド"><span class="hide-sm">次へ </span>→</button>
+</nav>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const slides=[...document.querySelectorAll('.slide')];
+  const prevB=$('prev'),nextB=$('next'),prog=$('prog'),count=$('count');
+  const toc=$('toc'),tocBtn=$('tocBtn'),tocList=$('tocList');
+  let cur=0;
+  function show(i){
+    i=Math.max(0,Math.min(slides.length-1,i));
+    slides[cur].classList.remove('active');
+    cur=i;slides[cur].classList.add('active');slides[cur].scrollTop=0;
+    prevB.disabled=cur===0;nextB.disabled=cur===slides.length-1;
+    prog.style.width=((cur+1)/slides.length*100)+'%';
+    count.textContent=(cur+1)+' / '+slides.length;
+    try{history.replaceState(null,'','#'+(cur+1));}catch(e){}
+  }
+  prevB.onclick=()=>show(cur-1);nextB.onclick=()=>show(cur+1);
+  slides.forEach((s,i)=>{const li=document.createElement('li'),b=document.createElement('button'),n=document.createElement('span');
+    n.textContent=i+1;b.appendChild(n);b.appendChild(document.createTextNode(s.dataset.title));
+    b.onclick=()=>{closeToc();show(i)};li.appendChild(b);tocList.appendChild(li);});
+  function closeToc(){toc.classList.remove('open');tocBtn.setAttribute('aria-expanded','false')}
+  tocBtn.onclick=()=>{const o=toc.classList.toggle('open');tocBtn.setAttribute('aria-expanded',o)};
+  document.addEventListener('keydown',e=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+    if(e.key==='Escape'){closeToc();return}
+    if(['ArrowRight','PageDown'].includes(e.key)){e.preventDefault();show(cur+1)}
+    else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(cur-1)}
+    else if(e.key===' '&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='A'){e.preventDefault();show(e.shiftKey?cur-1:cur+1)}
+    else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);
+  });
+  let sx=null,sy=null;const stage=$('stage');
+  stage.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  stage.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+    if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&!toc.classList.contains('open'))show(dx<0?cur+1:cur-1);sx=null},{passive:true});
+
+  function res(el,cls,text){el.className='result'+(cls?' '+cls:'');el.textContent=text;}
+  function seg(el,fn){const bs=[...el.querySelectorAll('button')];
+    bs.forEach(b=>b.addEventListener('click',()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b)}));}
+  function btnList(box,items,label,sub,fn){
+    items.forEach((x,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed','false');
+      b.innerHTML='<b></b><span></span>';b.querySelector('b').textContent=label(x,i);b.querySelector('span').textContent=sub(x,i);
+      b.onclick=()=>{[...box.children].forEach(c=>c.setAttribute('aria-pressed',c===b));fn(x,i)};box.appendChild(b);});
+    box.children[0].click();
+  }
+  function rows(box,pairs){box.innerHTML='<table class="mails"><tbody></tbody></table>';const tb=box.querySelector('tbody');
+    pairs.forEach(r=>{const tr=document.createElement('tr');tr.innerHTML='<th></th><td></td>';tr.children[0].textContent=r[0];tr.children[1].textContent=r[1];tb.appendChild(tr);});}
+
+  function tbl(el,cols,rowsData,opt){opt=opt||{};el.innerHTML='';
+    const th=document.createElement('thead'),trh=document.createElement('tr');
+    cols.forEach(c=>{const t=document.createElement('th');t.textContent=c;trh.appendChild(t)});th.appendChild(trh);el.appendChild(th);
+    const tb=document.createElement('tbody');
+    rowsData.forEach(r=>{const tr=document.createElement('tr');r.forEach((v,ci)=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});tb.appendChild(tr)});el.appendChild(tb)}
+  const ABIL=[["AIリテラシー", "AIを理解する", ["AI・機械学習・生成AIの基本", "LLMの仕組みと特徴", "確率的な振る舞い", "ハルシネーション", "AIの得意・不得意", "AIエージェントの仕組み", "AIの評価方法"], "AIを過信せず、適切な場面で適切な使い方を判断できる。"], ["問題発見・課題設定力", "課題の本質を理解する", ["表面的な要望と本質的な課題の違い", "なぜなぜ分析", "問題の分解", "因果関係の整理", "仮説思考", "現場観察・ヒアリング"], "言われたものを作るのではなく、本当に解決すべき問題を発見できる。"], ["人間理解・心理学", "人間を理解する", ["人間の認知と情報処理", "認知バイアス", "意思決定の仕組み", "感情と行動", "モチベーション", "顧客心理", "組織心理・行動変容"], "人間がどのように考え、判断し、行動するのかを理解し、人間に受け入れられる仕組みを設計できる。"], ["論理的思考・構造化能力", "問題を構造化する", ["MECE", "ロジックツリー", "フレームワーク思考", "抽象化と具体化", "因果関係", "業務プロセス分解", "システム思考"], "複雑な問題を整理し、AIに任せられる単位まで分解できる。"], ["ビジネス・経営理解", "ビジネスを理解する", ["ビジネスモデル", "収益構造", "バリューチェーン", "顧客価値", "業務プロセス", "生産性・利益構造", "ROI・投資対効果"], "AIの活用を単なる効率化で終わらせず、売上・利益・顧客価値につなげられる。"], ["データ理解・データリテラシー", "データを理解する", ["データの種類と特徴", "データ構造", "データモデリング", "データ品質", "マスターデータ", "データ分析", "ナレッジ化・RAG"], "AIが活用できるデータを理解し、データから価値を生み出せる。"], ["エンジニアリング理解", "技術を理解する", ["プログラミングの基本", "データベース", "API", "システムアーキテクチャ", "認証・認可", "セキュリティ", "テスト・デバッグ", "ログ・監視・運用"], "AIが作ったシステムの構造や品質を理解し、安全に運用できる。"], ["創造力・デザイン思考", "創造する", ["デザイン思考", "発想法", "顧客体験設計", "業務再設計", "既存の常識を疑う", "新しいビジネスモデル", "AIによる可能性の拡張"], "既存業務の効率化だけでなく、新しい価値や仕組みを創造できる。"], ["実験・検証・改善能力", "実験する", ["仮説設定", "MVP開発", "プロトタイピング", "A/Bテスト", "品質評価", "KPI設計", "LLMOps・トレーシング", "継続的改善"], "作って終わりではなく、実際の利用状況を評価し、成果が出るまで改善できる。"], ["倫理・責任・リスク判断", "責任を持つ", ["個人情報保護", "情報セキュリティ", "著作権・知的財産", "AIの公平性", "説明責任", "人間による最終判断", "リスクマネジメント"], "AIを安全かつ責任ある形で業務に活用できる。"]];
+
+  /* ---- 2: before / after ---- */
+  const BA=[['専門のプログラマーに、依頼する','プログラムを書くことができる'],['アプリは、開発会社が作る','アプリケーションを作ることができる'],['データ分析は、専門家が行う','データを分析できる'],['専門知識の調査・整理に、時間がかかる','専門的な知識を調査・整理できる'],['業務の実行は、人が担う','AIエージェントが業務を実行できる']];
+  function showBA(k){const ul=$('baList');ul.innerHTML='';BA.forEach(x=>{const li=document.createElement('li');li.textContent=x[k];ul.appendChild(li)});
+    res($('baRes'),k?'good':'',k?'これまで専門家に依存していた仕事の一部を、誰もがAIを使って実現できる時代になりました。':'これまでは、専門家に頼む必要があった仕事です。（一般的な見方の例）')}
+  seg($('segBA'),b=>showBA(+b.dataset.b));showBA(0);
+
+  /* ---- 5: development flow ---- */
+  const DEV=[['要件定義','仕様書作成','設計','開発','テスト','リリース'],['現場を理解する','課題を発見する','仮説を立てる','AIを使って試作する','現場で検証する','評価・改善を繰り返す']];
+  function showDev(k){const box=$('devFlow');box.innerHTML='';DEV[k].forEach((t,i)=>{const d=document.createElement('div');d.className='fstep'+(k?' ai':'');d.innerHTML='<b></b><span></span>';d.querySelector('b').textContent=i+1;d.querySelector('span').textContent=t;box.appendChild(d)});
+    res($('devRes'),k?'good':'',k?'最初から正解を作るのではなく、現場で試しながら、正解に近づけます。最後の「評価・改善」は、くり返します。':'順番に進める「一本道」の進め方。最初に、仕様を固めます。')}
+  seg($('segDev'),b=>showDev(+b.dataset.d));showDev(0);
+
+  /* ---- 6: ability map ---- */
+  const abm=$('abMap'),abb=$('abBody');
+  ABIL.forEach((a,i)=>{const b=document.createElement('button');b.type='button';b.className='abbtn';b.setAttribute('aria-pressed','false');b.innerHTML='<b></b><span></span>';
+    b.querySelector('b').textContent=String(i+1).padStart(2,'0');b.querySelector('span').textContent=a[0];
+    b.onclick=()=>{[...abm.children].forEach(c=>c.setAttribute('aria-pressed',String(c===b)));
+      abb.innerHTML='';const t=document.createElement('table');t.className='mails';abb.appendChild(t);
+      rows(abb,[['能力',a[0]+'（'+a[1]+'）'],['学ぶ内容',a[2].join('・')],['到達目標',a[3]]]);
+      const go=document.createElement('button');go.type='button';go.className='btn';go.style.marginTop='10px';go.textContent='詳しく見る →';go.onclick=()=>show(6+i);abb.appendChild(go)};
+    abm.appendChild(b)});
+  abm.children[0].click();
+
+  /* ---- 17: venn ---- */
+  const VN=[
+    {t:'人間理解',r:[['問い 1','人はどう考えるのか'],['問い 2','なぜ行動するのか'],['問い 3','何に価値を感じるのか']]},
+    {t:'課題理解',r:[['問い 1','何が問題なのか'],['問い 2','なぜ問題が起きているのか'],['問い 3','何を解決すべきなのか']]},
+    {t:'技術理解',r:[['問い 1','何をAIに任せるのか'],['問い 2','何をシステム化するのか'],['問い 3','何を人間が判断するのか']]},
+    {t:'3つの重なり',r:[['本質','3つが重なるところに、本質的なAI活用が生まれる。'],['なぜ','人間を理解せず、課題を理解せず、技術だけで作ると、使われない。']]}
+  ];
+  const vnp=$('vnBody');vnp.innerHTML='<div class="steps" id="vnSteps" role="group" aria-label="理解"></div><div id="vnRows"></div>';
+  const vnSteps=$('vnSteps'),vnRows=$('vnRows');
+  function pickVn(i){[...vnSteps.children].forEach((c,j)=>c.setAttribute('aria-pressed',String(j===i)));document.querySelectorAll('#venn .v').forEach((c,j)=>c.classList.toggle('on',j===i));rows(vnRows,VN[i].r)}
+  VN.forEach((x,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed','false');b.innerHTML='<b></b><span></span>';b.querySelector('b').textContent=i<3?'理解 '+(i+1):'統合';b.querySelector('span').textContent=x.t;b.onclick=()=>pickVn(i);vnSteps.appendChild(b)});
+  document.querySelectorAll('#venn .v').forEach((c,i)=>{c.addEventListener('click',()=>pickVn(i))});
+  pickVn(3);
+
+  /* ---- 18: roles ---- */
+  tbl($('roleTbl'),['担い手','適した役割'],[['通常のプログラム','定型処理、計算、ルールに基づく処理'],['AI','非定型情報の理解、推論、要約、判断支援'],['人間','価値判断、責任、共感、最終意思決定']]);
+  const TK=[['請求金額を、単価×数量で計算する',0],['お客様からの問い合わせメールを、要約する',1],['値引きを認めるかを、最終的に決める',2],['毎月、同じ形式の売上表を作る',0],['会議の議事録から、論点を整理する',1],['お客様の不満に寄り添い、お詫びの言葉をかける',2]];
+  const ROL=['プログラム','AI','人間'],tkAns=[];
+  function tkUpd(){const n=tkAns.filter(v=>v!==undefined).length;
+    if(n<TK.length){res($('taskRes'),'',n+' / '+TK.length+' 件を、割り振りました。');return}
+    const ok=TK.filter((t,i)=>tkAns[i]===t[1]).length;
+    res($('taskRes'),ok===TK.length?'good':'','目安と一致したのは '+ok+' / '+TK.length+' 件です。実際の割り振りは、業務や、求める品質によって変わります。「すべてをAIに任せる」のではなく、最適な役割分担を設計することが重要です。')}
+  TK.forEach((t,i)=>{const row=document.createElement('div');row.className='task';row.innerHTML='<p></p><div class="seg" role="group"></div>';row.querySelector('p').textContent=(i+1)+'. '+t[0];
+    const sg=row.querySelector('.seg');sg.setAttribute('aria-label',t[0]);sg.style.marginBottom='0';
+    ROL.forEach((r,j)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed','false');b.textContent=r;b.onclick=()=>{tkAns[i]=j;[...sg.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));tkUpd()};sg.appendChild(b)});
+    $('tasks').appendChild(row)});
+  tkUpd();
+
+  /* ---- 19: FDE ---- */
+  const FD=[
+    {t:'現場に入り込む',r:[['能力','現場に入り込む力'],['やること','顧客や現場に入り、実際の業務と、人の動きを観察する。']]},
+    {t:'課題を発見する',r:[['能力','課題を発見する力'],['やること','表面的な要望の奥にある、本当に解決すべき問題を見つける。']]},
+    {t:'技術を選択する',r:[['能力','技術を選択する力'],['やること','AI・プログラム・人間の役割分担を考え、適した技術を選ぶ。']]},
+    {t:'AIで実装する',r:[['能力','AIを活用して実装する力'],['やること','AIを使って試作し、現場で使える形にする。']]},
+    {t:'成果を評価する',r:[['能力','ビジネス成果を評価する力'],['やること','売上・利益・顧客価値など、ビジネスの成果で効果を測る。']]},
+    {t:'継続的に改善する',r:[['能力','継続的に改善する力'],['やること','利用状況を見て、成果が出るまで、くり返し改善する。']]}
+  ];
+  const fdb=$('fdeBody');
+  btnList($('fde'),FD,(x,i)=>'ステップ '+(i+1),x=>x.t,x=>{rows(fdb,x.r);});
+
+  /* ---- 21: pyramid ---- */
+  const PY=[
+    {t:'価値を生み出す',w:46,r:[['主な講座','デザイン思考・AI実装・検証・改善']]},
+    {t:'技術を知る',w:58,r:[['主な講座','AI・データ・プログラミング・システム設計']]},
+    {t:'ビジネスを知る',w:70,r:[['主な講座','経営・マーケティング・業務設計']]},
+    {t:'問題を知る',w:82,r:[['主な講座','問題発見・論理思考・システム思考']]},
+    {t:'人間を知る',w:94,r:[['主な講座','心理学・認知科学・行動科学']]}
+  ];
+  const pyb=$('pyrBody'),pyr=$('pyr');
+  PY.forEach(x=>{const b=document.createElement('button');b.type='button';b.className='pyrow';b.style.width=x.w+'%';b.setAttribute('aria-pressed','false');b.textContent=x.t;
+    b.onclick=()=>{[...pyr.children].forEach(c=>c.setAttribute('aria-pressed',String(c===b)));rows(pyb,[['教育領域',x.t]].concat(x.r))};pyr.appendChild(b)});
+  pyr.children[0].click();
+
+  /* ---- 22: three basics ---- */
+  const BS=[
+    {t:'問いを立てる力',s:'A',r:[['問い 1','何を知るべきか'],['問い 2','何を解決すべきか'],['問い 3','どのような仮説を立てるか'],['問い 4','AIに何を考えさせるか']]},
+    {t:'システム思考',s:'B',r:[['視点 1','個別最適と全体最適'],['視点 2','業務間の依存関係'],['視点 3','人・組織・データ・技術の相互作用'],['視点 4','部分的な改善が全体に与える影響']]},
+    {t:'学び続ける力',s:'C',r:[['ステップ 1','新しい技術を調査する'],['ステップ 2','自ら実験する'],['ステップ 3','結果を評価する'],['ステップ 4','知識を体系化する'],['ステップ 5','他者に共有する']]}
+  ];
+  const bsb=$('basicBody');
+  btnList($('basic'),BS,x=>x.s,x=>x.t,x=>{rows(bsb,x.r);});
+
+  /* ---- 23: goals ---- */
+  const GL=['AIの仕組みと限界を理解し、適切に使える。','現場の業務を観察し、本質的な課題を発見できる。','人間の心理や行動を理解した仕組みを設計できる。','ビジネス上の価値やROIを考えられる。','AI・プログラム・人間の役割を適切に設計できる。','AIを活用してプロトタイプや業務アプリを作れる。','品質・セキュリティ・運用を考慮できる。','現場で検証し、継続的に改善できる。'];
+  let gd=0;const gUpd=()=>res($('goalRes'),gd===GL.length?'good':'',gd===GL.length?'8つすべて、できています。AI時代の問題解決人材の基礎が、そろっています。':gd+' / '+GL.length+' 項目に、チェックが入っています。');
+  GL.forEach((x,i)=>{const li=document.createElement('li');li.innerHTML='<span>□</span><div><b></b></div>';li.querySelector('b').textContent=(i+1)+'. '+x;
+    li.style.cursor='pointer';li.tabIndex=0;li.setAttribute('role','checkbox');li.setAttribute('aria-checked','false');
+    const t=()=>{const on=li.getAttribute('aria-checked')!=='true';li.setAttribute('aria-checked',on);li.querySelector('span').textContent=on?'☑':'□';gd+=on?1:-1;gUpd()};
+    li.onclick=t;li.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();t()}};$('goals').appendChild(li)});
+  gUpd();
+
+  const h=parseInt(location.hash.slice(1),10);slides[0].classList.add('active');show(isNaN(h)?0:h-1);
+})();
+</script>
+</body>
+</html>

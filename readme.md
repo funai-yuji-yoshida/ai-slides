@@ -14,6 +14,7 @@
 
 | スライド | 内容 |
 |---|---|
+| [AI時代の問題解決人材育成プログラム　人間理解×課題理解×技術理解](https://funai-yuji-yoshida.github.io/ai-slides/slides/ai-problem-solver-program/) | AIを使える人ではなく、AIで問題を解決できる人へ。仕事の前提の変化、バイブコーディングの可能性と危険性、必要な10の能力、AI・プログラム・人間の役割分担、FDE人材までを、動かしながら整理する |
 | [アイスブレイク　DX統一場方程式](https://funai-yuji-yoshida.github.io/ai-slides/slides/ice-break-dx-equation/) | もっともらしい（でたらめな）数式で笑いを取り、種明かしとして1996年のソーカル事件を紹介。生成AIの出力を受け取るときの3つの問いにつなげる、研修の導入向けアイスブレイク |
 | [AIを導入する会社から、AIを前提に作り直す会社へ](https://funai-yuji-yoshida.github.io/ai-slides/slides/ai-first-redesign/) | 日本の時間当たり労働生産性は、OECD38か国中28位。国際比較の数字と構造要因から、AIの「導入」では足りない理由と、AIを前提に会社の仕組みを再設計する進め方・KPI・注意点を整理する |
 | [コンピュータはどうやって計算しているのか](https://funai-yuji-yoshida.github.io/ai-slides/slides/computer-calculation/) | 0と1の2進数、論理ゲート、加算器、補数による引き算、ずらして足すかけ算、CPUの命令実行まで。スイッチの組み合わせが計算になる仕組みを、動かしながら理解する。桁あふれと小数の誤差、生成AIの「計算」との違いつき |
